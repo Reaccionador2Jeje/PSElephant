@@ -53,11 +53,12 @@ export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
 export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib) \
                    $(LIBPSL1GHT_LIB) -L$(PORTLIBS)/lib
 
-.PHONY: all clean pkg generate-games
-all: generate-games $(BUILD)
+.PHONY: all clean pkg generate-catalogs
+all: generate-catalogs $(BUILD)
 
-generate-games:
+generate-catalogs:
 	@python3 $(CURDIR)/../../tools/games/generate_header.py
+	@python3 $(CURDIR)/../../tools/store/generate_native_catalog.py
 
 $(BUILD):
 	@mkdir -p $@
@@ -66,7 +67,7 @@ $(BUILD):
 clean:
 	rm -rf $(BUILD) $(OUTPUT).elf $(OUTPUT).self $(OUTPUT).fake.self $(OUTPUT).pkg $(OUTPUT).gnpdrm.pkg
 
-pkg: generate-games | $(BUILD)
+pkg: generate-catalogs | $(BUILD)
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile $(OUTPUT).pkg PKGFILES="$(abspath $(PKGFILES))"
 
 else
