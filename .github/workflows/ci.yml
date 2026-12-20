@@ -53,7 +53,7 @@ jobs:
         run: |
           docker run --rm \
             -v "$GITHUB_WORKSPACE:/build" \
-            -v "/tmp/tiny3d:/tiny3d:ro" \
+            -v "/tmp/tiny3d:/tiny3d" \
             -w /build/homebrew/enable-pselephant \
             pselephant-ps3dev \
             sh -lc 'make -C /tiny3d/lib install && make clean && make'
