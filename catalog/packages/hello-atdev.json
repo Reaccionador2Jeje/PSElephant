@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "org.atdev.hello",
+  "name": "Hello AtDev",
+  "version": "1.0.0",
+  "description": "First PSElephant homebrew diagnostic application.",
+  "author": "AtDev",
+  "platform": "ps3",
+  "architecture": "cell-be",
+  "format": "self",
+  "license": "MIT",
+  "entrypoint": "USRDIR/EBOOT.BIN",
+  "minimum_core": "0.1.0",
+  "files": [],
+  "checksums": {
+    "algorithm": "sha256",
+    "value": null
+  }
+}
