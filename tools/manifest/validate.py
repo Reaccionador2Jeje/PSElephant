@@ -8,10 +8,10 @@ import sys
 from pathlib import Path
 
 ID_RE = re.compile(r"^[a-z0-9]+([.-][a-z0-9]+)*$")
-SEMVER_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$")
-CORE_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
+SEMVER_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$")
+CORE_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 SHA256_RE = re.compile(r"^[a-fA-F0-9]{64}$")
-ENTRY_RE = re.compile(r"^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))([A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+$")
+ENTRY_RE = re.compile(r"^(?!/)(?!.*(?:^|/)\.\.(?:/|$))([A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+$")
 
 REQUIRED = {
     "schema_version", "id", "name", "version", "description", "author",
