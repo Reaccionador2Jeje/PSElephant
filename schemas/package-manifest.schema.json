@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atdev.example/schemas/pselephant-package.schema.json",
+  "title": "PSElephant package manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "id", "name", "version", "description", "author",
+    "platform", "architecture", "format", "license", "entrypoint",
+    "minimum_core", "files", "checksums"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$", "maxLength": 120},
+    "name": {"type": "string", "minLength": 1, "maxLength": 80},
+    "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"},
+    "description": {"type": "string", "minLength": 1, "maxLength": 300},
+    "author": {"type": "string", "minLength": 1, "maxLength": 80},
+    "platform": {"const": "ps3"},
+    "architecture": {"const": "cell-be"},
+    "format": {"enum": ["pkg", "self"]},
+    "license": {"type": "string", "minLength": 1, "maxLength": 40},
+    "entrypoint": {"type": "string", "pattern": "^(?!/)(?!.*\\.\\.)([A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+$"},
+    "minimum_core": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+    "files": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "checksums": {
+      "type": "object", "additionalProperties": false, "required": ["algorithm", "value"],
+      "properties": {
+        "algorithm": {"const": "sha256"},
+        "value": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"}
+      }
+    }
+  }
+}
