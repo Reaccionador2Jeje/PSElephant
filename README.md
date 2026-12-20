@@ -17,6 +17,7 @@ PSElephant's long-term goal is to provide its own documented, verifiable path fo
 - [x] Store and package manager documentation
 - [x] Portable C11 navigation core with host-side tests
 - [x] PS3 XMB consumes game titles generated from the canonical JSON catalog
+- [x] Native PS3 Store and Sources menus consume generated package/source registries
 - [x] Architecture boundaries documented for PS Vita, Wii, Wii U, Switch, Xbox 360 and 3DS
 - [ ] Real downloadable homebrew releases in the catalog
 - [ ] Native PS3 catalog networking and store UI integration
@@ -45,7 +46,7 @@ See [the compatibility matrix](docs/COMPATIBILITY.md), [store compatibility](doc
 | `homebrew/enable-pselephant` | Native Tiny3D XMB-style PS3 application |
 | `core` | Portable C11 navigation and application state core |
 | `platforms` | Per-console SDK and adapter boundaries |
-| `tools/games` | Native catalog code generator |
+| `tools/games` | Native PS3 game catalog code generator |\n| `tools/store` | Native PS3 Store and Sources catalog generator |
 | `homebrew/hello-world` | Minimal PSL1GHT diagnostic sample |
 | `tools/manifest` | Package metadata validator |
 | `tools/catalog` | Catalog validator |
@@ -126,4 +127,4 @@ MIT. PSL1GHT and PS3DEV are independent upstream projects. PSElephant is not aff
 ## PS3 Games catalog
 
 The [PS3 Games catalog](https://reaccionador2jeje.github.io/PSElephant/games.html) is informational and separate from the homebrew store. It supports search, genre filters, game details and a browser-local personal list. It does not host or link to unauthorized commercial game copies. See [docs/GAMES_CATALOG.md](docs/GAMES_CATALOG.md).
-\n## Multiplatform architecture\n\nPSElephant uses a portable C11 core with native adapters per console. PS3 is the first implementation; the other target boundaries are documented in [platforms/README.md](platforms/README.md). A documented port is not a claim of a working binary: each target must compile in its own toolchain and pass tests before being marked supported.\n
+\n## Multiplatform architecture\n\nPSElephant uses a portable C11 core with native adapters per console. PS3 is the first implementation; the other target boundaries are documented in [platforms/README.md](platforms/README.md). A documented port is not a claim of a working binary: each target must compile in its own toolchain and pass tests before being marked supported.\n\nThe native PS3 Store and Sources sections are read-only catalog browsers generated from the package and source registries. They display package/source metadata and availability policy; network fetching, downloads, package installation and application launching are not implemented yet. See `platforms/ps3/STORE.md`.\n
