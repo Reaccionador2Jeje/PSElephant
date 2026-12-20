@@ -57,7 +57,7 @@ export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib) \
 all: generate-games $(BUILD)
 
 generate-games:
-\t@python3 $(CURDIR)/../../tools/games/generate_header.py
+	@python3 $(CURDIR)/../../tools/games/generate_header.py
 
 $(BUILD):
 	@mkdir -p $@
