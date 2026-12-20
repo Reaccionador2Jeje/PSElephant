@@ -1,38 +1,34 @@
-# Application inventory
+# Package and application manager
 
-The first inventory backend is a portable host-side JSON database. It records
-application metadata after an application has been installed by another
-supported process. It does **not** install, launch, update, or delete app files.
+The host-side manager provides catalog inspection, manifest inspection,
+artifact SHA-256 verification and persistent application-inventory metadata.
 
-## Commands
+## Package commands
 
 ```sh
-python3 tools/apps/inventory.py list
-python3 tools/apps/inventory.py register catalog/packages/hello-atdev.json \
-  --install-path apps/org.atdev.hello
-python3 tools/apps/inventory.py remove org.atdev.hello
+python3 tools/package/manager.py list
+python3 tools/package/manager.py info catalog/packages/hello-atdev.json
+python3 tools/package/manager.py verify PACKAGE.json PACKAGE.pkg
 ```
 
-The default database is `~/.config/pselephant/installed-apps.json`. Use
-`--database /path/to/file.json` before the subcommand to select another
-database, which is useful for testing and isolated environments.
+## Application inventory commands
 
-## Data and safety rules
+```sh
+python3 tools/package/manager.py apps list
+python3 tools/package/manager.py apps register catalog/packages/hello-atdev.json \
+  --install-path apps/org.atdev.hello
+python3 tools/package/manager.py apps remove org.atdev.hello
+```
 
-- Only schema-valid PSElephant PS3 manifests are accepted.
-- IDs must be unique.
-- Install paths are relative and reject absolute paths, backslashes and
-  parent-directory traversal.
-- Writes use a temporary file and atomic replacement so an interrupted write
-  does not leave a partially written JSON database.
-- `remove` removes only the metadata record; it never deletes files.
-- Registering an entry does not prove that the referenced files exist or that
-  the app is executable.
+Each `apps` command accepts `--database /path/to/apps.json` for an
+alternative inventory location. The default database is
+`~/.config/pselephant/installed-apps.json`.
 
-## Native PS3 integration
+## Scope
 
-The PSL1GHT application does not yet read or write this host-side database.
-A console adapter still needs a verified storage location, filesystem API,
-package extraction/verification pipeline, rollback strategy and UI integration.
-Until those pieces are implemented and tested with the actual PS3DEV toolchain,
-the XMB's Installed Apps screen remains informational.
+The manager does not download, extract, install, launch, update or delete
+application files. `verify` checks a local artifact against the manifest's
+published SHA-256. `apps register` records metadata for an application
+installed by a separate trusted process. `apps remove` removes only that
+metadata record. Native PS3 installation and inventory integration remain
+unimplemented until the PSL1GHT filesystem and package pipeline are verified.
