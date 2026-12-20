@@ -1,0 +1,326 @@
+#include <stdio.h>
+#include <string.h>
+#include <sys/process.h>
+#include <sysutil/sysutil.h>
+#include <io/pad.h>
+#include <tiny3d.h>
+
+#define SCREEN_W 848.0f
+#define SCREEN_H 512.0f
+#define CATEGORY_COUNT 6
+#define MENU_COUNT 4
+
+static volatile int exit_requested = 0;
+static int selected_category = 0;
+static int selected_item = 0;
+static int detail_view = 0;
+static int help_visible = 0;
+
+static const char *categories[CATEGORY_COUNT] = {
+    "HOME", "STORE", "APPS", "SOURCES", "SYSTEM", "SETTINGS"
+};
+
+static const char *items[CATEGORY_COUNT][MENU_COUNT] = {
+    {"Welcome", "Quick status", "What's new", "About"},
+    {"Store Hub", "Official catalog", "Installed apps", "Store policy"},
+    {"Application list", "Package verifier", "Homebrew info", "Build information"},
+    {"Registered stores", "Add a source", "Compatibility", "Source policy"},
+    {"Runtime status", "Console information", "Diagnostics", "Safety"},
+    {"Interface", "Controller", "Network", "About PSElephant"}
+};
+
+static const char *descriptions[CATEGORY_COUNT][MENU_COUNT] = {
+    {
+        "Welcome to the PSElephant homebrew environment.",
+        "The application is running. Hardware details are not yet queried.",
+        "PSElephant XMB interface milestone 0.1.",
+        "An independent AtDev homebrew project for PS3."
+    },
+    {
+        "Browse the unified PSElephant store hub.",
+        "Browse the first-party package catalog when a catalog client is available.",
+        "View applications managed by PSElephant. Package management is not enabled yet.",
+        "Only homebrew and content authorized for distribution may be imported."
+    },
+    {
+        "A homebrew application browser is planned for this section.",
+        "Check package metadata and hashes with the host-side verification tools.",
+        "PSElephant does not enable homebrew on stock retail firmware.",
+        "This build is compiled with the PSL1GHT development SDK."
+    },
+    {
+        "Review known third-party store integrations and their status.",
+        "Adding external sources is not available in this build.",
+        "External stores may require a separate HEN or CFW environment.",
+        "Only authorized homebrew and freely distributable content is supported."
+    },
+    {
+        "Runtime: PSElephant is executing as a homebrew application.",
+        "Model and firmware identification are not implemented in this build.",
+        "Basic application status. No firmware modifications are performed.",
+        "PSElephant does not contain exploits or firmware patches."
+    },
+    {
+        "XMB-style interface. Display settings are not configurable yet.",
+        "Use the D-pad, X to open, O to go back, and Triangle for help.",
+        "Network access is not implemented in this build.",
+        "PSElephant - AtDev. Version 0.1.0."
+    }
+};
+
+/* Compact 5x7 bitmap alphabet: A-Z, 0-9, space, period, colon, dash, slash,
+   question mark and exclamation mark. Each row uses the low five bits. */
+static const unsigned char glyphs[][7] = {
+    {14,17,17,31,17,17,17}, {30,17,17,30,17,17,30},
+    {14,17,16,16,16,17,14}, {30,17,17,17,17,17,30},
+    {31,16,16,30,16,16,31}, {31,16,16,30,16,16,16},
+    {14,17,16,23,17,17,15}, {17,17,17,31,17,17,17},
+    {14,4,4,4,4,4,14}, {7,2,2,2,18,18,12},
+    {17,18,20,24,20,18,17}, {16,16,16,16,16,16,31},
+    {17,27,21,21,17,17,17}, {17,25,21,19,17,17,17},
+    {14,17,17,17,17,17,14}, {30,17,17,30,16,16,16},
+    {14,17,17,17,21,18,13}, {30,17,17,30,20,18,17},
+    {15,16,16,14,1,1,30}, {31,4,4,4,4,4,4},
+    {17,17,17,17,17,17,14}, {17,17,17,17,17,10,4},
+    {17,17,17,21,21,21,10}, {17,17,10,4,10,17,17},
+    {17,17,10,4,4,4,4}, {31,1,2,4,8,16,31},
+    {14,17,19,21,25,17,14}, {4,12,4,4,4,4,14},
+    {14,17,1,2,4,8,31}, {30,1,1,14,1,1,30},
+    {2,6,10,18,31,2,2}, {31,16,16,30,1,1,30},
+    {14,16,16,30,17,17,14}, {31,1,2,4,8,8,8},
+    {14,17,17,14,17,17,14}, {14,17,17,15,1,1,14},
+    {0,0,0,0,0,0,0}, {0,0,0,0,0,12,12},
+    {0,4,4,0,4,4,0}, {0,0,0,31,0,0,0},
+    {1,2,4,8,16,0,0}, {14,17,1,2,4,0,4},
+    {4,4,4,4,4,0,4}
+};
+
+enum { GLYPH_SPACE = 36, GLYPH_DOT, GLYPH_COLON, GLYPH_DASH, GLYPH_SLASH,
+       GLYPH_QUESTION, GLYPH_BANG };
+
+static int glyph_index(char c)
+{
+    if (c >= 'A' && c <= 'Z') return c - 'A';
+    if (c >= 'a' && c <= 'z') return c - 'a';
+    if (c >= '0' && c <= '9') return 26 + c - '0';
+    switch (c) {
+        case ' ': return GLYPH_SPACE;
+        case '.': return GLYPH_DOT;
+        case ':': return GLYPH_COLON;
+        case '-': return GLYPH_DASH;
+        case '/': return GLYPH_SLASH;
+        case '?': return GLYPH_QUESTION;
+        case '!': return GLYPH_BANG;
+        default: return GLYPH_SPACE;
+    }
+}
+
+static void draw_rect(float x, float y, float w, float h, unsigned int color)
+{
+    tiny3d_SetPolygon(TINY3D_QUADS);
+    tiny3d_VertexPos(x, y, 10.0f);
+    tiny3d_VertexColor(color);
+    tiny3d_VertexPos(x + w, y, 10.0f);
+    tiny3d_VertexPos(x + w, y + h, 10.0f);
+    tiny3d_VertexPos(x, y + h, 10.0f);
+    tiny3d_End();
+}
+
+static void draw_text(float x, float y, const char *text, float scale,
+                      unsigned int color)
+{
+    float origin_x = x;
+    while (*text) {
+        char c = *text++;
+        if (c == '\n') {
+            x = origin_x;
+            y += 9.0f * scale;
+            continue;
+        }
+        {
+            int index = glyph_index(c);
+            int row, col;
+            for (row = 0; row < 7; row++) {
+                for (col = 0; col < 5; col++) {
+                    if (glyphs[index][row] & (1 << (4 - col))) {
+                        draw_rect(x + col * scale, y + row * scale,
+                                  scale - 0.25f, scale - 0.25f, color);
+                    }
+                }
+            }
+        }
+        x += 6.0f * scale;
+    }
+}
+
+static void draw_background(void)
+{
+    int i;
+    draw_rect(0, 0, SCREEN_W, SCREEN_H, 0x07111fff);
+    draw_rect(0, 0, SCREEN_W, 58, 0x0c1d35ff);
+    draw_rect(0, 58, SCREEN_W, 2, 0x21a5eaff);
+    draw_rect(0, 485, SCREEN_W, 27, 0x050b14ff);
+    for (i = 0; i < 8; i++) {
+        draw_rect(0, 90.0f + i * 48.0f, SCREEN_W, 1, 0x10243aff);
+    }
+    draw_rect(0, 0, 7, SCREEN_H, 0x168bd0ff);
+}
+
+static void draw_header(void)
+{
+    int i;
+    draw_text(28, 19, "PSELEPHANT", 2.0f, 0xffffffff);
+    draw_text(280, 23, "ENABLE PSELEPHANT  /  HOME BREW", 1.0f, 0x9db9d3ff);
+
+    for (i = 0; i < CATEGORY_COUNT; i++) {
+        float x = 26.0f + i * 132.0f;
+        unsigned int color = (i == selected_category) ? 0xffffffff : 0x8da8c2ff;
+        if (i == selected_category) {
+            draw_rect(x - 8, 78, 112, 35, 0x123b5fff);
+            draw_rect(x - 8, 110, 112, 3, 0x26b7ffff);
+        }
+        draw_text(x, 91, categories[i], 1.35f, color);
+    }
+}
+
+static void draw_menu(void)
+{
+    int i;
+    draw_text(35, 139, categories[selected_category], 1.5f, 0x53c5ffff);
+    draw_rect(28, 160, 250, 1, 0x2c5577ff);
+
+    for (i = 0; i < MENU_COUNT; i++) {
+        float y = 178.0f + i * 51.0f;
+        if (i == selected_item) {
+            draw_rect(25, y - 8, 255, 39, 0x17466aff);
+            draw_rect(25, y - 8, 4, 39, 0x31c4ffff);
+        }
+        draw_text(43, y + 4, items[selected_category][i], 1.25f,
+                  i == selected_item ? 0xffffffff : 0xa9bfd4ff);
+    }
+}
+
+static void draw_content(void)
+{
+    draw_rect(306, 139, 510, 294, 0x0c1a2bff);
+    draw_rect(306, 139, 510, 3, 0x1c8fc8ff);
+    draw_text(334, 164, items[selected_category][selected_item], 2.0f,
+              0xffffffff);
+    draw_text(334, 202, "PSELEPHANT XMB INTERFACE", 1.0f, 0x56c4f4ff);
+    draw_rect(334, 225, 440, 1, 0x24425fff);
+
+    if (detail_view) {
+        draw_text(334, 250, "SECTION OPEN", 1.35f, 0x8ee0ffff);
+        draw_text(334, 282, descriptions[selected_category][selected_item],
+                  1.15f, 0xd3e1eeff);
+        draw_text(334, 365, "PRESS CIRCLE TO RETURN", 1.0f, 0x9db9d3ff);
+    } else {
+        draw_text(334, 255, descriptions[selected_category][selected_item],
+                  1.15f, 0xd3e1eeff);
+        draw_text(334, 320, "X  OPEN SECTION", 1.0f, 0x8ee0ffff);
+        draw_text(334, 345, "TRIANGLE  HELP", 1.0f, 0x8ee0ffff);
+    }
+
+    draw_text(28, 463, "FAT / SLIM / SUPER SLIM TARGET - NOT YET HARDWARE VERIFIED",
+              0.85f, 0x7e9ab5ff);
+
+    if (help_visible) {
+        draw_rect(205, 185, 438, 160, 0x102b45ff);
+        draw_rect(205, 185, 438, 3, 0x36c5ffff);
+        draw_text(230, 207, "CONTROLLER HELP", 1.5f, 0xffffffff);
+        draw_text(230, 244, "D PAD  MOVE", 1.1f, 0xc5d9eaff);
+        draw_text(230, 269, "X  OPEN     CIRCLE  BACK", 1.1f, 0xc5d9eaff);
+        draw_text(230, 294, "TRIANGLE  CLOSE HELP", 1.1f, 0xc5d9eaff);
+        draw_text(230, 319, "PS BUTTON  SYSTEM MENU", 1.1f, 0xc5d9eaff);
+    }
+}
+
+static void on_system_event(u64 status, u64 param, void *userdata)
+{
+    (void)param;
+    (void)userdata;
+    if (status == SYSUTIL_EXIT_GAME) exit_requested = 1;
+}
+
+static void handle_input(const padData *pad, unsigned int previous,
+                         unsigned int *current)
+{
+    unsigned int now = 0;
+    if (pad->BTN_LEFT) now |= 1u << 0;
+    if (pad->BTN_RIGHT) now |= 1u << 1;
+    if (pad->BTN_UP) now |= 1u << 2;
+    if (pad->BTN_DOWN) now |= 1u << 3;
+    if (pad->BTN_CROSS) now |= 1u << 4;
+    if (pad->BTN_CIRCLE) now |= 1u << 5;
+    if (pad->BTN_TRIANGLE) now |= 1u << 6;
+
+    if ((now & (1u << 0)) && !(previous & (1u << 0))) {
+        if (detail_view) detail_view = 0;
+        else selected_category = (selected_category + CATEGORY_COUNT - 1) % CATEGORY_COUNT;
+    }
+    if ((now & (1u << 1)) && !(previous & (1u << 1))) {
+        if (detail_view) detail_view = 0;
+        else selected_category = (selected_category + 1) % CATEGORY_COUNT;
+    }
+    if ((now & (1u << 2)) && !(previous & (1u << 2))) {
+        if (!detail_view) selected_item = (selected_item + MENU_COUNT - 1) % MENU_COUNT;
+    }
+    if ((now & (1u << 3)) && !(previous & (1u << 3))) {
+        if (!detail_view) selected_item = (selected_item + 1) % MENU_COUNT;
+    }
+    if ((now & (1u << 4)) && !(previous & (1u << 4))) {
+        if (help_visible) help_visible = 0;
+        else detail_view = 1;
+    }
+    if ((now & (1u << 5)) && !(previous & (1u << 5))) {
+        if (help_visible) help_visible = 0;
+        else detail_view = 0;
+    }
+    if ((now & (1u << 6)) && !(previous & (1u << 6))) {
+        help_visible = !help_visible;
+    }
+    *current = now;
+}
+
+int main(int argc, const char *argv[])
+{
+    padInfo padinfo;
+    padData paddata;
+    unsigned int previous_buttons = 0;
+    unsigned int current_buttons = 0;
+
+    (void)argc;
+    (void)argv;
+
+    if (tiny3d_Init(1024 * 1024) != TINY3D_OK) {
+        return 1;
+    }
+
+    ioPadInit(7);
+    sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, on_system_event, NULL);
+
+    while (!exit_requested) {
+        memset(&padinfo, 0, sizeof(padinfo));
+        if (ioPadGetInfo(&padinfo) == 0 && padinfo.status[0]) {
+            if (ioPadGetData(0, &paddata) == 0) {
+                handle_input(&paddata, previous_buttons, &current_buttons);
+                previous_buttons = current_buttons;
+            }
+        }
+
+        tiny3d_Clear(0x07111fff, TINY3D_CLEAR_ALL);
+        tiny3d_Project2D();
+        draw_background();
+        draw_header();
+        draw_menu();
+        draw_content();
+        tiny3d_Flip();
+        sysUtilCheckCallback();
+    }
+
+    sysUtilUnregisterCallback(SYSUTIL_EVENT_SLOT0);
+    ioPadEnd();
+    tiny3d_Exit();
+    sysProcessExit(0);
+    return 0;
+}
