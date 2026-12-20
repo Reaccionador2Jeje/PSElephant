@@ -1,6 +1,6 @@
 # Architecture
 
-PSElephant is split into independently testable layers.
+PSElephant is split into independently testable layers. The shared runtime is C11 and does not include console SDK headers. Each console owns its native lifecycle, input, graphics, storage and package adapters.
 
 ```text
 PS3 XMB
@@ -39,8 +39,8 @@ Each package has a reverse-DNS `id`, semantic version, platform identifier, entr
 - **SDK:** templates, headers and documentation for third-party developers.
 
 
-## PS3 Games XMB milestone
+## Shared C11 core\n\nThe portable state machine in `core/src/core.c` handles category navigation, item navigation, opening details, returning and toggling help. It is compiled and tested on the host with a standard C11 compiler. The PS3 application links this same source file; PSL1GHT and Tiny3D types remain confined to the PS3 application.\n\nThe native PS3 game table is generated from `catalog/games.json` by `tools/games/generate_header.py`. CI checks that the committed generated header is synchronized with the canonical catalog. The current Tiny3D bitmap font is ASCII-only, so the generator transliterates accented text for native display while the web catalog retains its original UTF-8.\n\n## Multiplatform boundaries\n\nSee `platforms/README.md` for the per-console toolchain and adapter responsibilities. Current non-PS3 ports are architecture definitions only; no Vita, Wii, Wii U, Switch, Xbox 360 or 3DS executable is claimed to exist.\n\n## PS3 Games XMB milestone
 
 The native Enable PSElephant interface includes a dedicated **PS3 GAMES** category. The current controller-driven menu exposes six informational entries: Uncharted 2, The Last of Us, Gran Turismo 6, LittleBigPlanet 2, Rayman Legends and Minecraft PS3. Selecting an entry opens an informational detail view.
 
-This native milestone is a static catalogue presentation. It does not yet fetch `catalog/games.json`, scan installed titles, launch games, install packages, or verify a game's product code/region. Commercial game files and license data are not distributed. The browser catalogue and native XMB currently remain separate data clients.
+The native game table is generated at build time from `catalog/games.json`; it is not fetched over the network at runtime. It does not scan installed titles, launch games, install packages, or verify a game's product code/region. Commercial game files and license data are not distributed.
