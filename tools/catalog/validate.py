@@ -8,9 +8,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# Add the repository root so the shared validator imports in CLI and tests.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.manifest.validate import validate as validate_manifest
+
 CATALOG = ROOT / "catalog" / "index.json"
 MANIFEST_PATH_RE = re.compile(r"^packages/[a-z0-9]+([.-][a-z0-9]+)*\.json$")
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9]*)(-[0-9A-Za-z.-]+)?$")
 
 
 def validate_catalog(data: object) -> list[str]:
@@ -51,7 +57,6 @@ def validate_catalog(data: object) -> list[str]:
             else:
                 try:
                     package_data = json.loads(target.read_text(encoding="utf-8"))
-                    from tools.manifest.validate import validate as validate_manifest
                     for message in validate_manifest(package_data):
                         errors.append(f"{prefix} ({manifest}): {message}")
                     if isinstance(package_data, dict):
