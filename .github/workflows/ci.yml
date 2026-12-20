@@ -56,7 +56,7 @@ jobs:
             -v "/tmp/tiny3d:/tiny3d" \
             -w /build/homebrew/enable-pselephant \
             pselephant-ps3dev \
-            sh -lc 'make -C /tiny3d/lib install && make clean && make'
+            sh -c 'make -C /tiny3d/lib install && make clean && make'
       - name: Upload PS3 build outputs
         uses: actions/upload-artifact@v4
         with:
