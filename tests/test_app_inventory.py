@@ -42,6 +42,11 @@ class AppInventoryTests(unittest.TestCase):
         self.assertIn("safe relative path", result.stderr)
         self.assertFalse(self.database.exists())
 
+    def test_rejects_dot_only_path(self):
+        result = self.run_cli("register", str(MANIFEST), "--install-path", ".")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("safe relative path", result.stderr)
+
     def test_rejects_duplicate_registration(self):
         first = self.run_cli("register", str(MANIFEST), "--install-path", "apps/hello")
         second = self.run_cli("register", str(MANIFEST), "--install-path", "apps/hello-copy")
