@@ -1,4 +1,4 @@
-name: Deploy PSElephant installer page
+name: Deploy PSElephant site
 
 on:
   push:
@@ -26,14 +26,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # The Pages site must be enabled once in repository Settings.
+      # Do not ask configure-pages to create it: the GitHub App integration
+      # does not have repository administration permission for that API.
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
+
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
