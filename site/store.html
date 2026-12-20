@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tienda libre de aplicaciones homebrew autorizadas para PSElephant.">
+<title>PSElephant Store</title>
+<style>
+body{margin:0;background:#101820;color:#eee;font:16px Arial,sans-serif;line-height:1.5}
+main{max-width:1000px;width:94%;margin:24px auto}
+header,.panel,.package{background:#192632;border:1px solid #405366;padding:16px;margin:12px 0}
+h1,h2{color:#b5e878}a{color:#a8d9ff}button,input,select{font:inherit;padding:9px;background:#263b4c;color:#fff;border:1px solid #58718a}
+button{cursor:pointer}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.package{display:inline-block;vertical-align:top;width:calc(50% - 42px);min-width:250px}
+.muted{color:#b9c5cf;font-size:13px}.status{padding:10px;background:#30291d;border:1px solid #9a7b3d}
+#details{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.package{width:auto;display:block}}
+</style>
+</head>
+<body><main>
+<header><p>ATDEV / PLAYSTATION 3</p><h1>PSElephant Store</h1><p>Tienda libre para homebrew y utilidades con distribución autorizada.</p><p><a href="./index.html">Volver a PSElephant</a> · <a href="https://github.com/Reaccionador2Jeje/PSElephant">Repositorio</a></p></header>
+<section class="panel"><h2>Catálogo</h2><div class="toolbar"><input id="search" type="search" placeholder="Buscar aplicaciones"><select id="category"><option value="">Todas las categorías</option></select><button id="reload" type="button">Actualizar</button></div><p id="status" class="status">Cargando catálogo oficial…</p><div id="packages"></div></section>
+<section class="panel"><h2>Detalles del paquete</h2><div id="details">Selecciona una aplicación del catálogo.</div></section>
+<p class="muted">La presencia en el catálogo no significa que el paquete esté listo para descargar. Solo se habilitan descargas cuando existe un artefacto publicado y su SHA-256 está definido. No se distribuyen juegos comerciales, DLC ni contenido sin autorización.</p>
+</main>
+<script>
+(function(){
+var catalogUrl="../catalog/index.json",catalog=[],manifests=[];
+function byId(id){return document.getElementById(id);}
+function request(url,done){var xhr=new XMLHttpRequest();xhr.open("GET",url,true);xhr.onreadystatechange=function(){if(xhr.readyState===4){if(xhr.status>=200&&xhr.status<300){try{done(null,JSON.parse(xhr.responseText));}catch(e){done(e);}}else{done(new Error("HTTP "+xhr.status));}}};xhr.onerror=function(){done(new Error("Error de red"));};xhr.send(null);}
+function text(tag,value,parent){var node=document.createElement(tag);node.appendChild(document.createTextNode(value));parent.appendChild(node);return node;}
+function load(){byId("status").innerHTML="Consultando catálogo…";byId("packages").innerHTML="";request(catalogUrl,function(err,data){if(err){byId("status").innerHTML="No se pudo cargar el catálogo: "+err.message;return;}if(!data||data.schema_version!==1||!data.packages||!data.packages.length){byId("status").innerHTML="El catálogo está vacío.";return;}catalog=data.packages;manifests=[];var pending=catalog.length;for(var i=0;i<catalog.length;i++){(function(entry,index){request("../catalog/"+entry.manifest,function(e,m){if(!e&&m&&m.id===entry.id&&m.version===entry.version){manifests[index]=m;}pending--;if(!pending){byId("status").innerHTML="Catálogo cargado: "+manifests.filter(function(x){return !!x;}).length+" fichas válidas de "+catalog.length+".";render();}});}(catalog[i],i));}});}
+function render(){var root=byId("packages"),q=byId("search").value.toLowerCase(),cat=byId("category").value;root.innerHTML="";var categories={};for(var i=0;i<manifests.length;i++){var m=manifests[i];if(!m)continue;var c=m.category||"Sin categoría";categories[c]=true;if((q&&((m.name+" "+m.description+" "+m.author).toLowerCase().indexOf(q)<0))||(cat&&cat!==c))continue;(function(manifest){var card=document.createElement("div");card.className="package";text("h3",manifest.name,card);text("p",manifest.description,card);text("p","Versión "+manifest.version+" · "+manifest.author,card);var b=document.createElement("button");b.type="button";b.appendChild(document.createTextNode("Ver detalles"));b.onclick=function(){showDetails(manifest);};card.appendChild(b);root.appendChild(card);}(m));}
+var select=byId("category"),old=select.value;select.innerHTML='<option value="">Todas las categorías</option>';for(var name in categories){if(categories.hasOwnProperty(name)){var option=document.createElement("option");option.value=name;option.appendChild(document.createTextNode(name));select.appendChild(option);}}select.value=old;
+if(!root.firstChild){text("p","No hay aplicaciones que coincidan con la búsqueda.",root);}}
+function showDetails(m){var d=byId("details");d.innerHTML="";text("h3",m.name,d);text("p",m.description,d);text("p","ID: "+m.id+"\nVersión: "+m.version+"\nAutor: "+m.author+"\nFormato: "+m.format+"\nLicencia: "+m.license+"\nRequiere PSElephant: "+m.minimum_core,d);if(m.checksums&&m.checksums.value){text("p","SHA-256: "+m.checksums.value,d);}else{text("p","Descarga no disponible: el catálogo todavía no publica un artefacto verificable.",d);}if(m.artifact_url&&m.checksums&&m.checksums.value){var a=document.createElement("a");a.href=m.artifact_url;a.appendChild(document.createTextNode("Descargar paquete"));d.appendChild(a);}}
+byId("search").onkeyup=render;byId("category").onchange=render;byId("reload").onclick=load;load();
+}());
+</script></body></html>
