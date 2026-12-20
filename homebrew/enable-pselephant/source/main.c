@@ -141,10 +141,16 @@ static void draw_text(float x, float y, const char *text, float scale,
             int index = glyph_index(c);
             int row, col;
             for (row = 0; row < 7; row++) {
-                for (col = 0; col < 5; col++) {
-                    if (glyphs[index][row] & (1 << (4 - col))) {
-                        draw_rect(x + col * scale, y + row * scale,
-                                  scale - 0.25f, scale - 0.25f, color);
+                col = 0;
+                while (col < 5) {
+                    int start;
+                    while (col < 5 && !(glyphs[index][row] & (1 << (4 - col)))) col++;
+                    start = col;
+                    while (col < 5 && (glyphs[index][row] & (1 << (4 - col)))) col++;
+                    if (col > start) {
+                        draw_rect(x + start * scale, y + row * scale,
+                                  (col - start) * scale - 0.25f,
+                                  scale - 0.25f, color);
                     }
                 }
             }
