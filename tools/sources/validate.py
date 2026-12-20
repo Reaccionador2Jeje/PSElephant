@@ -54,9 +54,9 @@ def validate(data: object) -> list[str]:
             seen.add(sid)
         if not isinstance(source["name"], str) or not source["name"].strip():
             errors.append(f"{prefix}.name must be a non-empty string")
-        if source["kind"] not in KINDS:
+        if not isinstance(source["kind"], str) or source["kind"] not in KINDS:
             errors.append(f"{prefix}.kind is unsupported")
-        if source["status"] not in STATUSES:
+        if not isinstance(source["status"], str) or source["status"] not in STATUSES:
             errors.append(f"{prefix}.status is unsupported")
         if not isinstance(source["enabled"], bool) or not isinstance(source["supports_import"], bool):
             errors.append(f"{prefix}.enabled and supports_import must be booleans")
@@ -67,7 +67,7 @@ def validate(data: object) -> list[str]:
         if "index_url" in source and source["index_url"] is not None and not valid_https_url(source["index_url"]):
             errors.append(f"{prefix}.index_url must be null or an HTTPS URL")
         reqs = source["requirements"]
-        if not isinstance(reqs, list) or any(req not in REQUIREMENTS for req in reqs) or len(reqs) != len(set(reqs)):
+        if not isinstance(reqs, list) or any(not isinstance(req, str) or req not in REQUIREMENTS for req in reqs) or len(reqs) != len(set(reqs)) if isinstance(reqs, list) and all(isinstance(req, str) for req in reqs) else True:
             errors.append(f"{prefix}.requirements contains invalid or duplicate values")
         if source["import_policy"] != POLICY:
             errors.append(f"{prefix}.import_policy must enforce authorized-content-only imports")
