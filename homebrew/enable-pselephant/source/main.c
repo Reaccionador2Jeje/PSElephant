@@ -10,7 +10,7 @@
 #define SCREEN_W 848.0f
 #define SCREEN_H 512.0f
 #define CATEGORY_COUNT 7
-#define MENU_COUNT PS3_GAME_COUNT
+#define MENU_COUNT PSE_MAX_ITEMS
 
 static volatile int exit_requested = 0;
 static PSE_State app_state;
@@ -18,13 +18,13 @@ static PSE_State app_state;
 #define selected_item app_state.item
 #define detail_view app_state.detail_open
 #define help_visible app_state.help_open
-static const uint8_t menu_item_counts[CATEGORY_COUNT] = { MENU_COUNT, MENU_COUNT, MENU_COUNT, MENU_COUNT, MENU_COUNT, MENU_COUNT, MENU_COUNT };
+static const uint8_t menu_item_counts[CATEGORY_COUNT] = { 6, 6, PS3_GAME_COUNT, 6, 6, 6, 6 };
 
 static const char *categories[CATEGORY_COUNT] = {
     "HOME", "STORE", "PS3 GAMES", "APPS", "SOURCES", "SYSTEM", "SETTINGS"
 };
 
-static const char *items[CATEGORY_COUNT][MENU_COUNT] = {
+static const char *items[CATEGORY_COUNT][PSE_MAX_ITEMS] = {
     {"Welcome", "Quick status", "What's new", "About", "Help", "Project status"},
     {"Store Hub", "Official catalog", "Installed apps", "Store policy", "Package tools", "About Store"},
     {ps3_game_titles[0], ps3_game_titles[1], ps3_game_titles[2], ps3_game_titles[3], ps3_game_titles[4], ps3_game_titles[5]},
@@ -34,7 +34,7 @@ static const char *items[CATEGORY_COUNT][MENU_COUNT] = {
     {"Interface", "Controller", "Network", "About PSElephant", "Credits", "Version"}
 };
 
-static const char *descriptions[CATEGORY_COUNT][MENU_COUNT] = {
+static const char *descriptions[CATEGORY_COUNT][PSE_MAX_ITEMS] = {
     {
         "Welcome to the PSElephant homebrew environment.",
         "The application is running. Hardware details are not yet queried.",
@@ -220,7 +220,7 @@ static void draw_menu(void)
     draw_text(35, 139, categories[selected_category], 1.5f, 0x53c5ffff);
     draw_rect(28, 160, 250, 1, 0x2c5577ff);
 
-    for (i = 0; i < MENU_COUNT; i++) {
+    for (i = 0; i < app_state.item_count[selected_category]; i++) {
         float y = 174.0f + i * 43.0f;
         if (i == selected_item) {
             draw_rect(25, y - 7, 255, 34, 0x17466aff);
