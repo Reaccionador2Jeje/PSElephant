@@ -256,7 +256,8 @@ static void draw_content(void)
               0xffffffff);
     draw_text(334, 202, selected_category == 2 ? "PS3 GAME INFORMATION" :
               selected_category == 1 ? "OFFICIAL HOME BREW CATALOG" :
-              selected_category == 4 ? "REGISTERED STORE SOURCES" :\n              "PSELEPHANT XMB INTERFACE", 1.0f, 0x56c4f4ff);
+              selected_category == 4 ? "REGISTERED STORE SOURCES" :
+              "PSELEPHANT XMB INTERFACE", 1.0f, 0x56c4f4ff);
     draw_rect(334, 225, 440, 1, 0x24425fff);
 
     if (detail_view) {
