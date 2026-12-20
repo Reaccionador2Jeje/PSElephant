@@ -9,7 +9,8 @@ PSElephant's long-term goal is to provide its own documented, verifiable path fo
 - [x] Repository layout and architecture
 - [x] PSL1GHT sample application source
 - [x] Package manifest format and host-side validator
-- [x] Manifest unit tests
+- [x] Manifest and catalog validators
+- [x] Manifest and catalog unit tests
 - [x] GitHub Actions build/test definitions
 - [x] Initial hardware/firmware compatibility policy
 - [ ] Verified independent installation method
@@ -62,6 +63,7 @@ Requires Python 3.10+; no third-party packages are needed.
 
 ```sh
 python3 tools/manifest/validate.py catalog/packages/hello-atdev.json
+python3 tools/catalog/validate.py
 python3 -m unittest discover -s tests -v
 ```
 
