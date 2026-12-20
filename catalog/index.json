@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "packages": [
+    {
+      "manifest": "packages/hello-atdev.json",
+      "id": "org.atdev.hello",
+      "version": "1.0.0"
+    }
+  ]
+}
