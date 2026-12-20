@@ -37,3 +37,10 @@ Each package has a reverse-DNS `id`, semantic version, platform identifier, entr
 - **Package manager:** package inspection and safe install/uninstall on supported homebrew environments.
 - **Updater:** signed update metadata and rollback-aware update process.
 - **SDK:** templates, headers and documentation for third-party developers.
+
+
+## PS3 Games XMB milestone
+
+The native Enable PSElephant interface includes a dedicated **PS3 GAMES** category. The current controller-driven menu exposes six informational entries: Uncharted 2, The Last of Us, Gran Turismo 6, LittleBigPlanet 2, Rayman Legends and Minecraft PS3. Selecting an entry opens an informational detail view.
+
+This native milestone is a static catalogue presentation. It does not yet fetch `catalog/games.json`, scan installed titles, launch games, install packages, or verify a game's product code/region. Commercial game files and license data are not distributed. The browser catalogue and native XMB currently remain separate data clients.
