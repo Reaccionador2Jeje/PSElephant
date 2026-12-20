@@ -26,7 +26,8 @@
           "supports_import",
           "homepage",
           "requirements",
-          "import_policy"
+          "import_policy",
+          "notes"
         ],
         "properties": {
           "id": {
