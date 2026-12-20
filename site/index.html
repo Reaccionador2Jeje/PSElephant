@@ -1,92 +1,54 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10151d">
-  <meta name="description" content="Instalador oficial de PSElephant para PlayStation 3 con HEN o CFW.">
-  <title>PSElephant — Instalador</title>
-  <style>
-    :root{color-scheme:dark;--bg:#10151d;--panel:#192330;--line:#2c3b4c;--text:#eef4fa;--muted:#a9b8c8;--accent:#a6e36f;--blue:#86c8ff}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26394b 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
-    main{width:min(900px,92vw);margin:0 auto;padding:52px 0 80px}.brand{font-size:13px;letter-spacing:.18em;color:var(--accent);font-weight:800}.hero{padding:38px 0 24px}h1{font-size:clamp(42px,8vw,72px);line-height:1;margin:12px 0 18px;letter-spacing:-.06em}h2{font-size:22px;margin:0 0 12px}p{color:var(--muted)}.lead{font-size:19px;max-width:680px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;margin:18px 0}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}.btn{display:inline-block;padding:13px 18px;border-radius:10px;background:var(--accent);color:#15200f;text-decoration:none;font-weight:800}.btn.secondary{background:#26394b;color:var(--text);border:1px solid var(--line)}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--blue);font-size:13px}.steps{padding-left:22px;color:var(--muted)}.steps li{padding:5px 0}.notice{border-left:3px solid var(--accent);padding:8px 14px;background:#1c2b27;color:var(--text);border-radius:0 8px 8px 0}.small{font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:13px;padding:18px}.card p{margin-bottom:0}a{color:var(--blue)}footer{border-top:1px solid var(--line);padding-top:20px;margin-top:35px;color:var(--muted);font-size:13px}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10151d">
+<meta name="description" content="PSElephant: proyecto independiente de homebrew e investigación de compatibilidad para PlayStation 3.">
+<title>PSElephant — Proyecto independiente</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#192330;--line:#2c3b4c;--text:#eef4fa;--muted:#a9b8c8;--accent:#a6e36f;--blue:#86c8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26394b 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}main{width:min(920px,92vw);margin:auto;padding:48px 0 72px}.brand{font-size:13px;letter-spacing:.18em;color:var(--accent);font-weight:800}.hero{padding:42px 0 24px}h1{font-size:clamp(44px,9vw,76px);line-height:1;margin:14px 0;letter-spacing:-.06em}h2{font-size:22px;margin:0 0 12px}.lead{font-size:19px;max-width:720px;color:var(--muted)}p{color:var(--muted)}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 11px;color:var(--blue);font-size:13px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:23px;margin:17px 0}.notice{border-left:3px solid var(--accent);padding:10px 14px;background:#1c2b27;color:var(--text);border-radius:0 8px 8px 0}.warning{border-left-color:#e7bd68;background:#30291d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:12px;padding:16px}.card p{margin-bottom:0}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}.btn{display:inline-block;padding:12px 17px;border-radius:10px;background:var(--accent);color:#15200f;text-decoration:none;font-weight:800}.btn.secondary{background:#26394b;color:var(--text);border:1px solid var(--line)}a{color:var(--blue)}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--text)}td{color:var(--muted)}code{overflow-wrap:anywhere}footer{border-top:1px solid var(--line);margin-top:32px;padding-top:18px;color:var(--muted);font-size:13px}
+</style>
 </head>
-<body>
-<main>
-  <div class="brand">ATDEV / PLAYSTATION 3</div>
-  <header class="hero">
-    <span class="tag">HEN + CFW</span>
-    <h1>PSElephant</h1>
-    <p class="lead">Instalador oficial del ecosistema homebrew de AtDev. Una misma distribución para consolas PS3 que ya ejecutan homebrew mediante HEN o CFW.</p>
-    <div class="actions">
-      <a class="btn" href="https://github.com/Reaccionador2Jeje/PSElephant/releases/latest/download/PSElephant.pkg" id="download">Descargar PKG</a>
-      <a class="btn secondary" href="#usb">Instalación por USB</a>
-    </div>
-    <p class="small" id="release-status" role="status">El paquete se obtiene desde las publicaciones oficiales de GitHub.</p>
-  </header>
-
-  <section class="panel">
-    <h2>Antes de instalar</h2>
-    <p class="notice">PSElephant no activa HEN, no instala CFW y no explota vulnerabilidades. Tu PS3 debe tener HEN activado o CFW funcional y permitir la instalación de paquetes homebrew.</p>
-    <div class="grid">
-      <div class="card"><strong>PS3 con HEN</strong><p>Activa HEN desde el menú XMB antes de abrir el administrador de paquetes.</p></div>
-      <div class="card"><strong>PS3 con CFW</strong><p>Usa el administrador de paquetes disponible en tu entorno CFW.</p></div>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>Instalación desde el navegador</h2>
-    <ol class="steps">
-      <li>Abre esta página en un dispositivo con navegador o en el navegador de la PS3.</li>
-      <li>Pulsa <strong>Descargar PKG</strong>. El archivo procede de la sección Releases de este repositorio.</li>
-      <li>Si lo descargaste en un PC o teléfono, copia <code>PSElephant.pkg</code> a la raíz de una memoria USB FAT32.</li>
-      <li>Conecta la USB a la PS3 y abre el administrador de paquetes de tu entorno HEN/CFW.</li>
-      <li>Selecciona el paquete, revisa el nombre y confirma la instalación desde la consola.</li>
-    </ol>
-    <p class="small">La página no puede instalar software silenciosamente ni controlar el XMB. La confirmación final siempre ocurre en la PS3.</p>
-  </section>
-
-  <section class="panel" id="usb">
-    <h2>Instalación manual por USB</h2>
-    <ol class="steps">
-      <li>Descarga <code>PSElephant.pkg</code> desde el botón superior o desde <a href="https://github.com/Reaccionador2Jeje/PSElephant/releases">GitHub Releases</a>.</li>
-      <li>Formatea la memoria como FAT32 si tu consola no reconoce su formato actual. Respaldar antes cualquier archivo importante.</li>
-      <li>Copia el archivo PKG directamente a la raíz de la USB; no lo renombres ni lo extraigas.</li>
-      <li>Conecta la memoria a la PS3 y usa el administrador de paquetes de HEN/CFW para instalarlo.</li>
-    </ol>
-    <p class="notice">No descargues PKG de mirrors o páginas de terceros. Comprueba que el archivo venga de las Releases oficiales de PSElephant.</p>
-  </section>
-
-  <section class="panel">
-    <h2>Integridad y código fuente</h2>
-    <p>Los paquetes oficiales se publicarán junto con su suma SHA-256 y la versión correspondiente. Puedes revisar el código, los cambios y el proceso de compilación en el repositorio.</p>
-    <div class="actions">
-      <a class="btn secondary" href="https://github.com/Reaccionador2Jeje/PSElephant">Ver código fuente</a>
-      <a class="btn secondary" href="https://github.com/Reaccionador2Jeje/PSElephant/releases">Ver versiones</a>
-    </div>
-  </section>
-  <footer>AtDev · PSElephant · Proyecto independiente de homebrew. PlayStation es una marca de Sony Interactive Entertainment. PSElephant no está afiliado ni respaldado por Sony.</footer>
-</main>
-<script>
-  fetch("https://api.github.com/repos/Reaccionador2Jeje/PSElephant/releases/latest")
-    .then(r => { if (!r.ok) throw new Error("no release"); return r.json(); })
-    .then(release => {
-      const asset = (release.assets || []).find(a => a.name === "PSElephant.pkg");
-      const status = document.getElementById("release-status");
-      const button = document.getElementById("download");
-      if (asset) {
-        button.href = asset.browser_download_url;
-        status.textContent = "Versión " + release.tag_name + " · " + asset.name + " · " + (asset.size / 1048576).toFixed(2) + " MB";
-      } else {
-        button.href = "https://github.com/Reaccionador2Jeje/PSElephant/releases";
-        button.textContent = "Ver publicaciones";
-        status.textContent = "Todavía no hay un PKG publicado. Revisa las Releases oficiales.";
-      }
-    })
-    .catch(() => {
-      document.getElementById("release-status").textContent = "No se pudo consultar la última versión. Puedes revisar las Releases oficiales.";
-    });
-</script>
-</body>
-</html>
+<body><main>
+<div class="brand">ATDEV / PLAYSTATION 3</div>
+<header class="hero">
+<span class="tag">INDEPENDIENTE DE HEN Y CFW</span>
+<h1>PSElephant</h1>
+<p class="lead">Un proyecto de AtDev para investigar y construir un ecosistema homebrew propio para PlayStation 3: herramientas, aplicaciones, paquetes y documentación de compatibilidad.</p>
+<div class="actions">
+<a class="btn" href="https://github.com/Reaccionador2Jeje/PSElephant">Ver repositorio</a>
+<a class="btn secondary" href="https://github.com/Reaccionador2Jeje/PSElephant/actions">Estado de compilación</a>
+</div>
+</header>
+<section class="panel">
+<h2>Estado real del proyecto</h2>
+<p class="notice warning"><strong>El instalador independiente todavía no está disponible.</strong> No hay actualmente un PKG que habilite homebrew en una PS3 con firmware oficial. No descargues archivos de terceros que afirmen ser PSElephant.</p>
+<p>Un PKG convencional puede instalar una aplicación en un entorno que ya permite homebrew; por sí solo no habilita una consola de fábrica. PSElephant no requiere HEN ni CFW como objetivo final, pero su propio método de entrada aún no está implementado ni validado.</p>
+</section>
+<section class="panel">
+<h2>Compatibilidad en investigación</h2>
+<table><thead><tr><th>Familia</th><th>Objetivo</th><th>Estado</th></tr></thead><tbody>
+<tr><td>PS3 FAT</td><td>Incluir</td><td>No probado</td></tr>
+<tr><td>PS3 Slim</td><td>Incluir</td><td>No probado</td></tr>
+<tr><td>PS3 Super Slim</td><td>Incluir</td><td>No probado</td></tr>
+</tbody></table>
+<p><strong>Primer perfil de pruebas:</strong> PS3 Super Slim CECH-4001B, firmware reportado 4.93. Esto identifica el equipo objetivo, no confirma compatibilidad.</p>
+<p><a href="https://github.com/Reaccionador2Jeje/PSElephant/blob/main/docs/COMPATIBILITY.md">Consultar matriz y criterios de compatibilidad</a>.</p>
+</section>
+<section class="panel">
+<h2>Distribución USB</h2>
+<p>La distribución USB manual se habilitará cuando exista un artefacto real, reproducible y verificado. Por ahora no hay un instalador que copiar a una memoria USB.</p>
+<p>Cuando exista una versión comprobada, esta página enlazará directamente a sus archivos oficiales y a sus sumas de verificación.</p>
+</section>
+<section class="panel">
+<h2>Desarrollo</h2>
+<div class="grid">
+<div class="card"><strong>Core y aplicaciones</strong><p>Aplicaciones PSL1GHT de ejemplo para entornos de desarrollo compatibles.</p></div>
+<div class="card"><strong>Paquetes</strong><p>Manifiestos, validación y futuras herramientas de distribución.</p></div>
+<div class="card"><strong>Compatibilidad</strong><p>Registro de modelos, firmware, pruebas y evidencia verificable.</p></div>
+</div>
+</section>
+<footer>AtDev · PSElephant · Proyecto independiente. PlayStation es una marca de Sony Interactive Entertainment. PSElephant no está afiliado ni respaldado por Sony.</footer>
+</main></body></html>
