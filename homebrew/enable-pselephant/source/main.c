@@ -7,8 +7,8 @@
 
 #define SCREEN_W 848.0f
 #define SCREEN_H 512.0f
-#define CATEGORY_COUNT 6
-#define MENU_COUNT 4
+#define CATEGORY_COUNT 7
+#define MENU_COUNT 6
 
 static volatile int exit_requested = 0;
 static int selected_category = 0;
@@ -17,54 +17,75 @@ static int detail_view = 0;
 static int help_visible = 0;
 
 static const char *categories[CATEGORY_COUNT] = {
-    "HOME", "STORE", "APPS", "SOURCES", "SYSTEM", "SETTINGS"
+    "HOME", "STORE", "PS3 GAMES", "APPS", "SOURCES", "SYSTEM", "SETTINGS"
 };
 
 static const char *items[CATEGORY_COUNT][MENU_COUNT] = {
-    {"Welcome", "Quick status", "What's new", "About"},
-    {"Store Hub", "Official catalog", "Installed apps", "Store policy"},
-    {"Application list", "Package verifier", "Homebrew info", "Build information"},
-    {"Registered stores", "Add a source", "Compatibility", "Source policy"},
-    {"Runtime status", "Console information", "Diagnostics", "Safety"},
-    {"Interface", "Controller", "Network", "About PSElephant"}
+    {"Welcome", "Quick status", "What's new", "About", "Help", "Project status"},
+    {"Store Hub", "Official catalog", "Installed apps", "Store policy", "Package tools", "About Store"},
+    {"Uncharted 2", "The Last of Us", "Gran Turismo 6", "LittleBigPlanet 2", "Rayman Legends", "Minecraft PS3"},
+    {"Application list", "Package verifier", "Homebrew info", "Build information", "App manager", "About apps"},
+    {"Registered stores", "Add a source", "Compatibility", "Source policy", "Source status", "About sources"},
+    {"Runtime status", "Console information", "Diagnostics", "Safety", "Firmware info", "About system"},
+    {"Interface", "Controller", "Network", "About PSElephant", "Credits", "Version"}
 };
 
 static const char *descriptions[CATEGORY_COUNT][MENU_COUNT] = {
     {
         "Welcome to the PSElephant homebrew environment.",
         "The application is running. Hardware details are not yet queried.",
-        "PSElephant XMB interface milestone 0.1.",
-        "An independent AtDev homebrew project for PS3."
+        "PSElephant XMB interface milestone 0.2.",
+        "An independent AtDev homebrew project for PS3.",
+        "Use the D-pad, X to open, O to return, Triangle for help.",
+        "XMB navigation and PS3 Games browsing are being integrated."
     },
     {
         "Browse the unified PSElephant store hub.",
-        "Browse the first-party package catalog when a catalog client is available.",
-        "View applications managed by PSElephant. Package management is not enabled yet.",
-        "Only homebrew and content authorized for distribution may be imported."
+        "Browse authorized homebrew package metadata.",
+        "Installed application inventory is not implemented yet.",
+        "Only homebrew and content authorized for distribution may be imported.",
+        "Package metadata and integrity tools are available on the host.",
+        "PSElephant homebrew store."
+    },
+    {
+        "Uncharted 2: Among Thieves. Commercial title; information only.",
+        "The Last of Us. Commercial title; information only.",
+        "Gran Turismo 6. Commercial title; information only.",
+        "LittleBigPlanet 2. Commercial title; information only.",
+        "Rayman Legends. Commercial title; information only.",
+        "Minecraft: PlayStation 3 Edition. Commercial title; information only."
     },
     {
         "A homebrew application browser is planned for this section.",
-        "Check package metadata and hashes with the host-side verification tools.",
+        "Check package metadata and hashes with the host-side tools.",
         "PSElephant does not enable homebrew on stock retail firmware.",
-        "This build is compiled with the PSL1GHT development SDK."
+        "This build is compiled with the PSL1GHT development SDK.",
+        "Native application inventory and launch are not implemented.",
+        "Browse authorized homebrew applications only."
     },
     {
         "Review known third-party store integrations and their status.",
         "Adding external sources is not available in this build.",
         "External stores may require a separate HEN or CFW environment.",
-        "Only authorized homebrew and freely distributable content is supported."
+        "Only authorized homebrew and freely distributable content is supported.",
+        "Source connectivity has not been implemented in this build.",
+        "Review source requirements before using an integration."
     },
     {
         "Runtime: PSElephant is executing as a homebrew application.",
         "Model and firmware identification are not implemented in this build.",
         "Basic application status. No firmware modifications are performed.",
-        "PSElephant does not contain exploits or firmware patches."
+        "PSElephant does not contain exploits or firmware patches.",
+        "No firmware bypass or security modification is performed.",
+        "System information is limited in this milestone."
     },
     {
         "XMB-style interface. Display settings are not configurable yet.",
         "Use the D-pad, X to open, O to go back, and Triangle for help.",
         "Network access is not implemented in this build.",
-        "PSElephant - AtDev. Version 0.1.0."
+        "PSElephant - AtDev. Version 0.2.0.",
+        "AtDev homebrew project.",
+        "PSElephant XMB milestone 0.2."
     }
 };
 
@@ -179,13 +200,13 @@ static void draw_header(void)
     draw_text(280, 23, "ENABLE PSELEPHANT  /  HOME BREW", 1.0f, 0x9db9d3ff);
 
     for (i = 0; i < CATEGORY_COUNT; i++) {
-        float x = 26.0f + i * 132.0f;
+        float x = 20.0f + i * 117.0f;
         unsigned int color = (i == selected_category) ? 0xffffffff : 0x8da8c2ff;
         if (i == selected_category) {
-            draw_rect(x - 8, 78, 112, 35, 0x123b5fff);
-            draw_rect(x - 8, 110, 112, 3, 0x26b7ffff);
+            draw_rect(x - 5, 78, 112, 35, 0x123b5fff);
+            draw_rect(x - 5, 110, 112, 3, 0x26b7ffff);
         }
-        draw_text(x, 91, categories[i], 1.35f, color);
+        draw_text(x, 91, categories[i], 1.05f, color);
     }
 }
 
@@ -196,12 +217,12 @@ static void draw_menu(void)
     draw_rect(28, 160, 250, 1, 0x2c5577ff);
 
     for (i = 0; i < MENU_COUNT; i++) {
-        float y = 178.0f + i * 51.0f;
+        float y = 174.0f + i * 43.0f;
         if (i == selected_item) {
-            draw_rect(25, y - 8, 255, 39, 0x17466aff);
-            draw_rect(25, y - 8, 4, 39, 0x31c4ffff);
+            draw_rect(25, y - 7, 255, 34, 0x17466aff);
+            draw_rect(25, y - 7, 4, 34, 0x31c4ffff);
         }
-        draw_text(43, y + 4, items[selected_category][i], 1.25f,
+        draw_text(43, y + 3, items[selected_category][i], 1.12f,
                   i == selected_item ? 0xffffffff : 0xa9bfd4ff);
     }
 }
@@ -212,17 +233,21 @@ static void draw_content(void)
     draw_rect(306, 139, 510, 3, 0x1c8fc8ff);
     draw_text(334, 164, items[selected_category][selected_item], 2.0f,
               0xffffffff);
-    draw_text(334, 202, "PSELEPHANT XMB INTERFACE", 1.0f, 0x56c4f4ff);
+    draw_text(334, 202, selected_category == 2 ? "PS3 GAME INFORMATION" : "PSELEPHANT XMB INTERFACE", 1.0f, 0x56c4f4ff);
     draw_rect(334, 225, 440, 1, 0x24425fff);
 
     if (detail_view) {
         draw_text(334, 250, "SECTION OPEN", 1.35f, 0x8ee0ffff);
         draw_text(334, 282, descriptions[selected_category][selected_item],
-                  1.15f, 0xd3e1eeff);
+                  1.0f, 0xd3e1eeff);
+        if (selected_category == 2) {
+            draw_text(334, 330, "COMMERCIAL GAME - NO FILE INCLUDED", 0.9f, 0xf0c878ff);
+            draw_text(334, 352, "CHECK YOUR OWN GAME EDITION", 0.9f, 0x9db9d3ff);
+        }
         draw_text(334, 365, "PRESS CIRCLE TO RETURN", 1.0f, 0x9db9d3ff);
     } else {
         draw_text(334, 255, descriptions[selected_category][selected_item],
-                  1.15f, 0xd3e1eeff);
+                  1.0f, 0xd3e1eeff);
         draw_text(334, 320, "X  OPEN SECTION", 1.0f, 0x8ee0ffff);
         draw_text(334, 345, "TRIANGLE  HELP", 1.0f, 0x8ee0ffff);
     }
