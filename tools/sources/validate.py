@@ -67,8 +67,12 @@ def validate(data: object) -> list[str]:
         if "index_url" in source and source["index_url"] is not None and not valid_https_url(source["index_url"]):
             errors.append(f"{prefix}.index_url must be null or an HTTPS URL")
         reqs = source["requirements"]
-        if not isinstance(reqs, list) or any(not isinstance(req, str) or req not in REQUIREMENTS for req in reqs) or len(reqs) != len(set(reqs)) if isinstance(reqs, list) and all(isinstance(req, str) for req in reqs) else True:
-            errors.append(f"{prefix}.requirements contains invalid or duplicate values")
+        if not isinstance(reqs, list):
+            errors.append(f"{prefix}.requirements must be an array")
+        elif any(not isinstance(req, str) or req not in REQUIREMENTS for req in reqs):
+            errors.append(f"{prefix}.requirements contains unsupported values")
+        elif len(reqs) != len(set(reqs)):
+            errors.append(f"{prefix}.requirements contains duplicates")
         if source["import_policy"] != POLICY:
             errors.append(f"{prefix}.import_policy must enforce authorized-content-only imports")
         if not isinstance(source["notes"], str) or len(source["notes"]) > 500:
