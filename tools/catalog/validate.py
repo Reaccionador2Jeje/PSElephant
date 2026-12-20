@@ -5,11 +5,12 @@ from __future__ import annotations
 import json
 import re
 import sys
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "catalog" / "index.json"
-MANIFEST_PATH_RE = re.compile(r"^packages/[a-z0-9]+([.-][a-z0-9]+)*\\.json$")
+MANIFEST_PATH_RE = re.compile(r"^packages/[a-z0-9]+([.-][a-z0-9]+)*\.json$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$")
 
 
 def validate_catalog(data: object) -> list[str]:
@@ -67,10 +68,7 @@ def validate_catalog(data: object) -> list[str]:
             errors.append(f"{prefix}.id is duplicated: {package_id}")
         else:
             seen_ids.add(package_id)
-        if not isinstance(version, str) or not re.fullmatch(
-            r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?",
-            version,
-        ):
+        if not isinstance(version, str) or not VERSION_RE.fullmatch(version):
             errors.append(f"{prefix}.version must use semantic versioning")
     return errors
 
