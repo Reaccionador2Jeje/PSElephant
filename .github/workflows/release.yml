@@ -1,0 +1,45 @@
+name: Build PSElephant release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    name: Build and publish PS3 package
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build official PS3DEV toolchain container
+        run: |
+          git clone --depth 1 https://github.com/ps3dev/ps3dev-docker.git /tmp/ps3dev-docker
+          docker build --pull -t pselephant-ps3dev /tmp/ps3dev-docker
+      - name: Build ELF, SELF and PKG
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/build" \
+            -w /build/homebrew/hello-world \
+            pselephant-ps3dev \
+            sh -lc 'make clean && make && make pkg'
+      - name: Verify package exists
+        run: test -s homebrew/hello-world/PSElephant.pkg
+      - name: Generate SHA-256 checksum
+        run: |
+          cd homebrew/hello-world
+          sha256sum PSElephant.pkg > PSElephant.pkg.sha256
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            homebrew/hello-world/PSElephant.pkg
+            homebrew/hello-world/PSElephant.pkg.sha256
+            homebrew/hello-world/PSElephant.elf
+            homebrew/hello-world/PSElephant.self
