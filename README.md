@@ -65,6 +65,9 @@ Requires Python 3.10+; no third-party packages are needed.
 python3 tools/manifest/validate.py catalog/packages/hello-atdev.json
 python3 tools/catalog/validate.py
 python3 -m unittest discover -s tests -v
+
+# Verify a published artifact against its manifest checksum
+python3 tools/package/verify.py catalog/packages/hello-atdev.json path/to/application.elf
 ```
 
 ## Safety and scope
