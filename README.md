@@ -9,15 +9,18 @@ PSElephant's long-term goal is to provide its own documented, verifiable path fo
 - [x] Repository layout and architecture
 - [x] PSL1GHT XMB-style Enable PSElephant application source
 - [x] Controller navigation and local section screens
-- [x] Package manifest format and host-side validator
-- [x] Manifest and catalog validators
-- [x] Manifest and catalog unit tests
-- [x] GitHub Actions build/test definitions
-- [x] Initial hardware/firmware compatibility policy
+- [x] Package manifest, catalog and source registry formats
+- [x] Host-side manifest, catalog and package integrity validators
+- [x] Browser-compatible free-store page with search, categories and details
+- [x] Host-side package inspection CLI (list, info, verify)
+- [x] Store and package manager documentation
+- [ ] Real downloadable homebrew releases in the catalog
+- [ ] Native PS3 catalog networking and store UI integration
+- [ ] PS3-side package installation backend
+- [ ] Installed-app inventory, launch and uninstall backend
+- [ ] Signed catalog and publisher tooling
 - [ ] Verified independent installation method
 - [ ] Hardware-specific compatibility testing
-- [ ] Store networking, package manager and updater
-- [ ] Signed catalog and publisher tooling
 
 ## First hardware test profile
 
@@ -29,7 +32,7 @@ PSElephant's long-term goal is to provide its own documented, verifiable path fo
 | Independent installation | Not implemented |
 | Verified PSElephant compatibility | Not yet tested |
 
-See [the compatibility matrix](docs/COMPATIBILITY.md) for scope and evidence requirements. Package publishers can follow the [publishing guide](docs/PUBLISHING.md). Third-party store support is tracked in the [store compatibility guide](docs/STORE_COMPATIBILITY.md).
+See [the compatibility matrix](docs/COMPATIBILITY.md), [store compatibility](docs/STORE_COMPATIBILITY.md), and [store development guide](docs/STORE.md).
 
 ## Repository layout
 
@@ -38,13 +41,33 @@ See [the compatibility matrix](docs/COMPATIBILITY.md) for scope and evidence req
 | `homebrew/enable-pselephant` | Native Tiny3D XMB-style PS3 application |
 | `homebrew/hello-world` | Minimal PSL1GHT diagnostic sample |
 | `tools/manifest` | Package metadata validator |
-| `schemas` | Package manifest schema |
+| `tools/catalog` | Catalog validator |
+| `tools/package` | Artifact verifier and package inspection CLI |
+| `tools/apps` | Application inventory/backend contract |
+| `schemas` | Catalog, manifest and source schemas |
 | `catalog` | First-party package catalog data |
 | `sources` | Registered store sources and integration status |
-| `tools/sources` | Store source registry validator |
+| `site` | Project site and free-store web client |
 | `docs` | Architecture, compatibility, build and security |
-| `site` | Project status and installation information |
 | `.github/workflows` | Automated validation and build workflows |
+
+## Free store
+
+Open [PSElephant Store](https://reaccionador2jeje.github.io/PSElephant/store.html). The page reads the same JSON catalog used by the project, loads package manifests, and offers search, category filtering and package details. It is written with older-browser-friendly XMLHttpRequest and ES5 JavaScript.
+
+The current catalog contains a metadata-only example. It has no published artifact URL or checksum, so the store correctly does not offer a download yet. Real packages will be listed only after authorized redistribution, artifact publication and integrity metadata are confirmed.
+
+## Package manager tools
+
+Requires Python 3.10+; no third-party packages are needed.
+
+```sh
+python3 tools/package/manager.py list
+python3 tools/package/manager.py info catalog/packages/hello-atdev.json
+python3 tools/package/manager.py verify PACKAGE.json PACKAGE.pkg
+```
+
+These are host-side inspection and verification tools. They do not install a package on the host or on a PS3. Native console installation and installed-app management are still under development.
 
 ## Build Enable PSElephant
 
@@ -55,7 +78,6 @@ export PS3DEV=/usr/local/ps3dev
 export PSL1GHT="$PS3DEV"
 export PATH="$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin"
 
-# Build and install Tiny3D into PORTLIBS
 git clone https://github.com/wargio/Tiny3D.git
 make -C Tiny3D/lib install
 
@@ -75,20 +97,15 @@ To create a package in a supported development environment, run `make pkg`. This
 - Triangle: toggle controller help.
 - PS button: open the system menu; choose Quit Game to exit.
 
-The 0.1.0 application currently provides local navigation and status screens. Store browsing, network access, package installation, and console model/firmware identification are not implemented yet. Hardware compatibility remains unverified.
+The current native application still has local navigation and status screens; its store, package and application screens have not yet been connected to the new web catalog or console backends.
 
-## Validate package metadata
-
-Requires Python 3.10+; no third-party packages are needed.
+## Validate project data
 
 ```sh
 python3 tools/manifest/validate.py catalog/packages/hello-atdev.json
 python3 tools/catalog/validate.py
 python3 tools/sources/validate.py
 python3 -m unittest discover -s tests -v
-
-# Verify a published artifact against its manifest checksum
-python3 tools/package/verify.py catalog/packages/hello-atdev.json path/to/application.elf
 ```
 
 ## Safety and scope
