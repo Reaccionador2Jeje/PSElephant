@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "org.atdev.pselephant",
+      "name": "PSElephant Official",
+      "kind": "pselephant-json",
+      "status": "active",
+      "enabled": true,
+      "supports_import": true,
+      "homepage": "https://github.com/Reaccionador2Jeje/PSElephant",
+      "index_url": "https://reaccionador2jeje.github.io/PSElephant/catalog/index.json",
+      "requirements": [
+        "none"
+      ],
+      "import_policy": "homebrew-and-authorized-content-only",
+      "notes": "First-party catalog. Package metadata and artifacts must pass validation and integrity checks."
+    },
+    {
+      "id": "org.videogamesscz.videostore",
+      "name": "VideoStore SCZ",
+      "kind": "legacy-ps3-store",
+      "status": "reference-only",
+      "enabled": false,
+      "supports_import": false,
+      "homepage": "https://github.com/Videogamesscz/videostore",
+      "index_url": null,
+      "requirements": [
+        "hen"
+      ],
+      "import_policy": "homebrew-and-authorized-content-only",
+      "notes": "Research profile only. No documented machine-readable public catalog or permission to mirror content has been verified. Not integrated; HEN-dependent store packages are not PSElephant plugins."
+    }
+  ]
+}
