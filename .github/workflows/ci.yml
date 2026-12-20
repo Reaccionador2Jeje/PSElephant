@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   host-tests:
-    name: Manifest and catalog validation
+    name: Manifest, catalog and package tools
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -26,12 +26,18 @@ jobs:
         run: python tools/catalog/validate.py
       - name: Validate store source registry
         run: python tools/sources/validate.py
+      - name: Exercise package manager CLI
+        run: |
+          python tools/package/manager.py list
+          python tools/package/manager.py info catalog/packages/hello-atdev.json
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Validate registry and schema JSON syntax
         run: |
           python -m json.tool catalog/index.json > /dev/null
           python -m json.tool sources/index.json > /dev/null
+          python -m json.tool schemas/catalog.schema.json > /dev/null
+          python -m json.tool schemas/package-manifest.schema.json > /dev/null
           python -m json.tool schemas/store-sources.schema.json > /dev/null
 
   ps3-build:
@@ -51,12 +57,7 @@ jobs:
           git -C /tmp/tiny3d checkout 677d74e16f487dd5134c8864a0fd136c20f52586
       - name: Build Enable PSElephant
         run: |
-          docker run --rm \
-            -v "$GITHUB_WORKSPACE:/build" \
-            -v "/tmp/tiny3d:/tiny3d" \
-            -w /build/homebrew/enable-pselephant \
-            pselephant-ps3dev \
-            sh -c 'make -C /tiny3d/lib install && make clean && make'
+          docker run --rm             -v "$GITHUB_WORKSPACE:/build"             -v "/tmp/tiny3d:/tiny3d"             -w /build/homebrew/enable-pselephant             pselephant-ps3dev             sh -c 'make -C /tiny3d/lib install && make clean && make'
       - name: Upload PS3 build outputs
         uses: actions/upload-artifact@v4
         with:
