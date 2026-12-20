@@ -75,12 +75,12 @@ python3 tools/package/manager.py info catalog/packages/hello-atdev.json
 python3 tools/package/manager.py verify PACKAGE.json PACKAGE.pkg
 
 # Record an application that has already been installed
-python3 tools/apps/inventory.py register PACKAGE.json --install-path apps/org.example.package
-python3 tools/apps/inventory.py list
-python3 tools/apps/inventory.py remove org.example.package
+python3 tools/package/manager.py apps register PACKAGE.json --install-path apps/org.example.package
+python3 tools/package/manager.py apps list
+python3 tools/package/manager.py apps remove org.example.package
 ```
 
-These are host-side inspection and verification tools. The persistent metadata inventory is managed separately; it records applications installed by another process but does not install, launch, or delete their files. The PSL1GHT application does not yet connect to this host-side database. See [application inventory](docs/APP_INVENTORY.md).
+These are host-side inspection and verification tools. The package manager also exposes the persistent app inventory through its `apps` subcommands. Inventory commands record or remove metadata only; they do not install, launch, or delete app files. The PSL1GHT application does not yet connect to this host-side database. See [application inventory](docs/APP_INVENTORY.md).
 
 ## Build Enable PSElephant
 
