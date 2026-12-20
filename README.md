@@ -1,6 +1,6 @@
 # PSElephant
 
-**AtDev's independent PlayStation 3 homebrew research and application ecosystem.**
+**AtDev's multiplatform homebrew ecosystem, beginning with PlayStation 3.**
 
 PSElephant's long-term goal is to provide its own documented, verifiable path for supported PS3 hardware. It is **not a HEN theme, HEN installer, or CFW installer**. The project does not currently contain an independent console entry point, jailbreak, or universal installer. No PKG should be advertised as capable of enabling homebrew on stock firmware.
 
@@ -15,6 +15,9 @@ PSElephant's long-term goal is to provide its own documented, verifiable path fo
 - [x] Informational PS3 commercial-games catalog with search and genre filters
 - [x] Host-side package inspection CLI (list, info, verify)
 - [x] Store and package manager documentation
+- [x] Portable C11 navigation core with host-side tests
+- [x] PS3 XMB consumes game titles generated from the canonical JSON catalog
+- [x] Architecture boundaries documented for PS Vita, Wii, Wii U, Switch, Xbox 360 and 3DS
 - [ ] Real downloadable homebrew releases in the catalog
 - [ ] Native PS3 catalog networking and store UI integration
 - [ ] PS3-side package installation backend
@@ -40,6 +43,9 @@ See [the compatibility matrix](docs/COMPATIBILITY.md), [store compatibility](doc
 | Path | Purpose |
 |---|---|
 | `homebrew/enable-pselephant` | Native Tiny3D XMB-style PS3 application |
+| `core` | Portable C11 navigation and application state core |
+| `platforms` | Per-console SDK and adapter boundaries |
+| `tools/games` | Native catalog code generator |
 | `homebrew/hello-world` | Minimal PSL1GHT diagnostic sample |
 | `tools/manifest` | Package metadata validator |
 | `tools/catalog` | Catalog validator |
@@ -98,7 +104,7 @@ To create a package in a supported development environment, run `make pkg`. This
 - Triangle: toggle controller help.
 - PS button: open the system menu; choose Quit Game to exit.
 
-The current native application still has local navigation and status screens; its store, package and application screens have not yet been connected to the new web catalog or console backends.
+The PS3 XMB now uses the portable C11 navigation state machine. Its PS3 game titles and descriptions are generated from `catalog/games.json`. Store networking, package installation, installed-app inventory and launch backends remain unimplemented.
 
 ## Validate project data
 
@@ -120,3 +126,4 @@ MIT. PSL1GHT and PS3DEV are independent upstream projects. PSElephant is not aff
 ## PS3 Games catalog
 
 The [PS3 Games catalog](https://reaccionador2jeje.github.io/PSElephant/games.html) is informational and separate from the homebrew store. It supports search, genre filters, game details and a browser-local personal list. It does not host or link to unauthorized commercial game copies. See [docs/GAMES_CATALOG.md](docs/GAMES_CATALOG.md).
+\n## Multiplatform architecture\n\nPSElephant uses a portable C11 core with native adapters per console. PS3 is the first implementation; the other target boundaries are documented in [platforms/README.md](platforms/README.md). A documented port is not a claim of a working binary: each target must compile in its own toolchain and pass tests before being marked supported.\n
