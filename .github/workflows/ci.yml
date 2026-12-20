@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   host-tests:
-    name: Manifest validation and unit tests
+    name: Manifest and catalog validation
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -20,11 +20,13 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate example catalog manifest
+      - name: Validate example package manifest
         run: python tools/manifest/validate.py catalog/packages/hello-atdev.json
+      - name: Validate complete package catalog
+        run: python tools/catalog/validate.py
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
-      - name: Validate catalog JSON
+      - name: Validate catalog JSON syntax
         run: python -m json.tool catalog/index.json > /dev/null
 
   ps3-build:
