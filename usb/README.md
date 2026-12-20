@@ -1,17 +1,19 @@
-# PSElephant USB installer
+# PSElephant USB distribution
 
-This folder documents the manual USB distribution layout. The release workflow publishes the actual `PSElephant.pkg`; it is not committed here because generated binaries must come from a successful, reproducible build.
+## Current status
 
-## Prepare the USB drive
+There is no independent PSElephant installer or USB-enablement image available yet. Do not copy a placeholder, sample ELF, or ordinary application PKG to a console expecting it to enable homebrew on stock firmware.
 
-1. Back up the USB drive.
-2. Use FAT32 if required by your PS3 environment.
-3. Copy the unmodified `PSElephant.pkg` file to the root of the USB drive.
-4. Connect it to the PS3.
-5. On a console already running HEN or CFW, open its package manager and select the package for installation.
+The first milestone is to define and verify a safe, reproducible distribution format. When an installable artifact exists, this directory will document its exact filename, filesystem requirements, integrity checksum, and supported hardware/firmware combinations.
 
-Do not extract the PKG and do not rename it. Verify the SHA-256 checksum against the value published with the GitHub Release.
+## Release requirements
 
-## Important
+A future USB release must include:
 
-This package does not install HEN or CFW and does not enable homebrew on an unsupported console. The user confirms installation on the console.
+- A real artifact produced by the public build workflow.
+- A SHA-256 checksum generated from that exact artifact.
+- A versioned compatibility statement.
+- Clear recovery and failure guidance.
+- No claim of support without repeatable hardware testing.
+
+PSElephant is intended to be independent of HEN and CFW. That goal is not yet achieved; no independent installation method is implemented.
