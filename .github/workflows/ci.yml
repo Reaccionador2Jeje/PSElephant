@@ -45,19 +45,24 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/ps3dev/ps3dev-docker.git /tmp/ps3dev-docker
           docker build --pull -t pselephant-ps3dev /tmp/ps3dev-docker
-      - name: Compile PSElephant
+      - name: Fetch pinned Tiny3D dependency
+        run: |
+          git clone https://github.com/wargio/Tiny3D.git /tmp/tiny3d
+          git -C /tmp/tiny3d checkout 677d74e16f487dd5134c8864a0fd136c20f52586
+      - name: Build Enable PSElephant
         run: |
           docker run --rm \
             -v "$GITHUB_WORKSPACE:/build" \
-            -w /build/homebrew/hello-world \
+            -v "/tmp/tiny3d:/tiny3d:ro" \
+            -w /build/homebrew/enable-pselephant \
             pselephant-ps3dev \
-            make
+            sh -lc 'make -C /tiny3d/lib install && make clean && make'
       - name: Upload PS3 build outputs
         uses: actions/upload-artifact@v4
         with:
-          name: pselephant-ps3-homebrew
+          name: enable-pselephant-ps3-homebrew
           path: |
-            homebrew/hello-world/PSElephant.elf
-            homebrew/hello-world/PSElephant.self
+            homebrew/enable-pselephant/EnablePSElephant.elf
+            homebrew/enable-pselephant/EnablePSElephant.self
           if-no-files-found: error
           retention-days: 14
