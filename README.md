@@ -28,7 +28,7 @@ PSElephant's long-term goal is to provide its own documented, verifiable path fo
 | Independent installation | Not implemented |
 | Verified PSElephant compatibility | Not yet tested |
 
-See [the compatibility matrix](docs/COMPATIBILITY.md) for scope and evidence requirements. Package publishers can follow the [publishing guide](docs/PUBLISHING.md).
+See [the compatibility matrix](docs/COMPATIBILITY.md) for scope and evidence requirements. Package publishers can follow the [publishing guide](docs/PUBLISHING.md). Third-party store support is tracked in the [store compatibility guide](docs/STORE_COMPATIBILITY.md).
 
 ## Repository layout
 
@@ -37,7 +37,9 @@ See [the compatibility matrix](docs/COMPATIBILITY.md) for scope and evidence req
 | `homebrew/hello-world` | Minimal PSL1GHT PPU sample |
 | `tools/manifest` | Package metadata validator |
 | `schemas` | Package manifest schema |
-| `catalog` | Example catalog data |
+| `catalog` | First-party package catalog data |
+| `sources` | Registered store sources and integration status |
+| `tools/sources` | Store source registry validator |
 | `docs` | Architecture, compatibility, build and security |
 | `site` | Project status and installation information |
 | `.github/workflows` | Automated validation and build workflows |
@@ -64,6 +66,7 @@ Requires Python 3.10+; no third-party packages are needed.
 ```sh
 python3 tools/manifest/validate.py catalog/packages/hello-atdev.json
 python3 tools/catalog/validate.py
+python3 tools/sources/validate.py
 python3 -m unittest discover -s tests -v
 
 # Verify a published artifact against its manifest checksum
