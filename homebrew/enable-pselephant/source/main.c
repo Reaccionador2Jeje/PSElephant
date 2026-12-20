@@ -4,17 +4,21 @@
 #include <sysutil/sysutil.h>
 #include <io/pad.h>
 #include <tiny3d.h>
+#include "pselephant/core.h"
+#include "generated_games.h"
 
 #define SCREEN_W 848.0f
 #define SCREEN_H 512.0f
 #define CATEGORY_COUNT 7
-#define MENU_COUNT 6
+#define MENU_COUNT PS3_GAME_COUNT
 
 static volatile int exit_requested = 0;
-static int selected_category = 0;
-static int selected_item = 0;
-static int detail_view = 0;
-static int help_visible = 0;
+static PSE_State app_state;
+#define selected_category app_state.category
+#define selected_item app_state.item
+#define detail_view app_state.detail_open
+#define help_visible app_state.help_open
+static const uint8_t menu_item_counts[CATEGORY_COUNT] = { MENU_COUNT, MENU_COUNT, MENU_COUNT, MENU_COUNT, MENU_COUNT, MENU_COUNT, MENU_COUNT };
 
 static const char *categories[CATEGORY_COUNT] = {
     "HOME", "STORE", "PS3 GAMES", "APPS", "SOURCES", "SYSTEM", "SETTINGS"
@@ -23,7 +27,7 @@ static const char *categories[CATEGORY_COUNT] = {
 static const char *items[CATEGORY_COUNT][MENU_COUNT] = {
     {"Welcome", "Quick status", "What's new", "About", "Help", "Project status"},
     {"Store Hub", "Official catalog", "Installed apps", "Store policy", "Package tools", "About Store"},
-    {"Uncharted 2", "The Last of Us", "Gran Turismo 6", "LittleBigPlanet 2", "Rayman Legends", "Minecraft PS3"},
+    {ps3_game_titles[0], ps3_game_titles[1], ps3_game_titles[2], ps3_game_titles[3], ps3_game_titles[4], ps3_game_titles[5]},
     {"Application list", "Package verifier", "Homebrew info", "Build information", "App manager", "About apps"},
     {"Registered stores", "Add a source", "Compatibility", "Source policy", "Source status", "About sources"},
     {"Runtime status", "Console information", "Diagnostics", "Safety", "Firmware info", "About system"},
@@ -48,12 +52,12 @@ static const char *descriptions[CATEGORY_COUNT][MENU_COUNT] = {
         "PSElephant homebrew store."
     },
     {
-        "Uncharted 2: Among Thieves. Commercial title; information only.",
-        "The Last of Us. Commercial title; information only.",
-        "Gran Turismo 6. Commercial title; information only.",
-        "LittleBigPlanet 2. Commercial title; information only.",
-        "Rayman Legends. Commercial title; information only.",
-        "Minecraft: PlayStation 3 Edition. Commercial title; information only."
+        ps3_game_descriptions[0],
+        ps3_game_descriptions[1],
+        ps3_game_descriptions[2],
+        ps3_game_descriptions[3],
+        ps3_game_descriptions[4],
+        ps3_game_descriptions[5]
     },
     {
         "A homebrew application browser is planned for this section.",
@@ -287,28 +291,28 @@ static void handle_input(const padData *pad, unsigned int previous,
 
     if ((now & (1u << 0)) && !(previous & (1u << 0))) {
         if (detail_view) detail_view = 0;
-        else selected_category = (selected_category + CATEGORY_COUNT - 1) % CATEGORY_COUNT;
+        else pse_move_category(&app_state, -1);
     }
     if ((now & (1u << 1)) && !(previous & (1u << 1))) {
         if (detail_view) detail_view = 0;
-        else selected_category = (selected_category + 1) % CATEGORY_COUNT;
+        else pse_move_category(&app_state, 1);
     }
     if ((now & (1u << 2)) && !(previous & (1u << 2))) {
-        if (!detail_view) selected_item = (selected_item + MENU_COUNT - 1) % MENU_COUNT;
+        if (!detail_view) pse_move_item(&app_state, -1);
     }
     if ((now & (1u << 3)) && !(previous & (1u << 3))) {
-        if (!detail_view) selected_item = (selected_item + 1) % MENU_COUNT;
+        if (!detail_view) pse_move_item(&app_state, 1);
     }
     if ((now & (1u << 4)) && !(previous & (1u << 4))) {
         if (help_visible) help_visible = 0;
-        else detail_view = 1;
+        else pse_open(&app_state);
     }
     if ((now & (1u << 5)) && !(previous & (1u << 5))) {
         if (help_visible) help_visible = 0;
-        else detail_view = 0;
+        else pse_back(&app_state);
     }
     if ((now & (1u << 6)) && !(previous & (1u << 6))) {
-        help_visible = !help_visible;
+        pse_toggle_help(&app_state);
     }
     *current = now;
 }
@@ -327,6 +331,7 @@ int main(int argc, const char *argv[])
         return 1;
     }
 
+    pse_state_init(&app_state, CATEGORY_COUNT, menu_item_counts);
     ioPadInit(7);
     sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, on_system_event, NULL);
 
