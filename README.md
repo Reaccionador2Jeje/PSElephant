@@ -12,6 +12,7 @@ PSElephant's long-term goal is to provide its own documented, verifiable path fo
 - [x] Package manifest, catalog and source registry formats
 - [x] Host-side manifest, catalog and package integrity validators
 - [x] Browser-compatible free-store page with search, categories and details
+- [x] Informational PS3 commercial-games catalog with search and genre filters
 - [x] Host-side package inspection CLI (list, info, verify)
 - [x] Store and package manager documentation
 - [ ] Real downloadable homebrew releases in the catalog
@@ -45,7 +46,7 @@ See [the compatibility matrix](docs/COMPATIBILITY.md), [store compatibility](doc
 | `tools/package` | Artifact verifier and package inspection CLI |
 | `tools/apps` | Application inventory/backend contract |
 | `schemas` | Catalog, manifest and source schemas |
-| `catalog` | First-party package catalog data |
+| `catalog` | First-party package and PS3 game catalog data |
 | `sources` | Registered store sources and integration status |
 | `site` | Project site and free-store web client |
 | `docs` | Architecture, compatibility, build and security |
@@ -53,7 +54,7 @@ See [the compatibility matrix](docs/COMPATIBILITY.md), [store compatibility](doc
 
 ## Free store
 
-Open [PSElephant Store](https://reaccionador2jeje.github.io/PSElephant/store.html). The page reads the same JSON catalog used by the project, loads package manifests, and offers search, category filtering and package details. It is written with older-browser-friendly XMLHttpRequest and ES5 JavaScript.
+Open [PSElephant Store](https://reaccionador2jeje.github.io/PSElephant/store.html) for authorized homebrew packages, or [PS3 Games](https://reaccionador2jeje.github.io/PSElephant/games.html) for informational commercial-game listings and a browser-local personal library. The page reads the same JSON catalog used by the project, loads package manifests, and offers search, category filtering and package details. It is written with older-browser-friendly XMLHttpRequest and ES5 JavaScript.
 
 The current catalog contains a metadata-only example. It has no published artifact URL or checksum, so the store correctly does not offer a download yet. Real packages will be listed only after authorized redistribution, artifact publication and integrity metadata are confirmed.
 
@@ -115,3 +116,7 @@ PSElephant will not claim a console or firmware is supported without reproducibl
 ## License
 
 MIT. PSL1GHT and PS3DEV are independent upstream projects. PSElephant is not affiliated with or endorsed by Sony.
+
+## PS3 Games catalog
+
+The [PS3 Games catalog](https://reaccionador2jeje.github.io/PSElephant/games.html) is informational and separate from the homebrew store. It supports search, genre filters, game details and a browser-local personal list. It does not host or link to unauthorized commercial game copies. See [docs/GAMES_CATALOG.md](docs/GAMES_CATALOG.md).
