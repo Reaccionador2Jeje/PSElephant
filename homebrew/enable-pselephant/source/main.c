@@ -241,7 +241,8 @@ static void draw_menu(void)
             draw_rect(25, y - 7, 255, 34, 0x17466aff);
             draw_rect(25, y - 7, 4, 34, 0x31c4ffff);
         }
-        draw_text(43, y + 3,\n                  selected_category == 1 ? pse_store_names[i] :
+        draw_text(43, y + 3,
+                  selected_category == 1 ? pse_store_names[i] :
                   selected_category == 4 ? pse_source_names[i] : items[selected_category][i], 1.12f,
                   i == selected_item ? 0xffffffff : 0xa9bfd4ff);
     }
@@ -254,7 +255,8 @@ static void draw_content(void)
     draw_text(334, 164, current_item_name(), 2.0f,
               0xffffffff);
     draw_text(334, 202, selected_category == 2 ? "PS3 GAME INFORMATION" :
-              selected_category == 1 ? "OFFICIAL HOME BREW CATALOG" :\n              selected_category == 4 ? "REGISTERED STORE SOURCES" :\n              "PSELEPHANT XMB INTERFACE", 1.0f, 0x56c4f4ff);
+              selected_category == 1 ? "OFFICIAL HOME BREW CATALOG" :
+              selected_category == 4 ? "REGISTERED STORE SOURCES" :\n              "PSELEPHANT XMB INTERFACE", 1.0f, 0x56c4f4ff);
     draw_rect(334, 225, 440, 1, 0x24425fff);
 
     if (detail_view) {
