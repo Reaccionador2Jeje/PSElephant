@@ -1,0 +1,13 @@
+# PSL1GHT build products
+**/build/
+*.elf
+*.self
+*.pkg
+*.gnpdrm.pkg
+*.map
+*.d
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+dist/
