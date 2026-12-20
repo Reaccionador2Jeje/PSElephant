@@ -8,7 +8,7 @@ DEFAULT_OUTPUT=ROOT/"homebrew/enable-pselephant/source/generated_games.h"
 def c_string(value):
     value=unicodedata.normalize("NFKD",value).encode("ascii","ignore").decode("ascii")
     value=value.replace("\\","\\\\").replace('"','\\"')
-    value=re.sub(r"[\\r\\n\\t]+"," ",value)
+    value=re.sub(r"[\r\n\t]+"," ",value)
     return '"'+value+'"'
 def render(data):
     if not isinstance(data,dict) or not isinstance(data.get("games"),list) or not data["games"]:
