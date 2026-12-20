@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "games": [
+    {"id":"sony-uncharted-2","title":"Uncharted 2: Among Thieves","publisher":"Sony Computer Entertainment","developer":"Naughty Dog","year":2009,"genres":["Acción","Aventura"],"regions":[],"region_status":"not_verified","description":"Aventura de acción para un jugador. La edición y región exactas deben comprobarse en cada copia.","availability":"information_only"},
+    {"id":"sony-the-last-of-us","title":"The Last of Us","publisher":"Sony Computer Entertainment","developer":"Naughty Dog","year":2013,"genres":["Acción","Aventura"],"regions":[],"region_status":"not_verified","description":"Aventura de acción para PS3. Las ediciones y requisitos pueden variar por región.","availability":"information_only"},
+    {"id":"sony-gran-turismo-6","title":"Gran Turismo 6","publisher":"Sony Computer Entertainment","developer":"Polyphony Digital","year":2013,"genres":["Carreras","Simulación"],"regions":[],"region_status":"not_verified","description":"Simulador de conducción para PS3. No se presupone compatibilidad de actualizaciones o contenido adicional.","availability":"information_only"},
+    {"id":"sony-littlebigplanet-2","title":"LittleBigPlanet 2","publisher":"Sony Computer Entertainment","developer":"Media Molecule","year":2011,"genres":["Plataformas","Creatividad"],"regions":[],"region_status":"not_verified","description":"Plataformas y creación de niveles. Los servicios en línea pueden haber cambiado o dejado de estar disponibles.","availability":"information_only"},
+    {"id":"ubisoft-rayman-legends","title":"Rayman Legends","publisher":"Ubisoft","developer":"Ubisoft Montpellier","year":2013,"genres":["Plataformas"],"regions":[],"region_status":"not_verified","description":"Juego de plataformas para PS3. Verifica la edición física o digital que posees.","availability":"information_only"},
+    {"id":"mojang-minecraft-ps3","title":"Minecraft: PlayStation 3 Edition","publisher":"Sony Computer Entertainment / Mojang","developer":"4J Studios","year":2013,"genres":["Sandbox","Creatividad"],"regions":[],"region_status":"not_verified","description":"Edición de Minecraft para PS3. Funciones y actualizaciones dependen de la versión instalada.","availability":"information_only"}
+  ]
+}
