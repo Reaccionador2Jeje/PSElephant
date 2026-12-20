@@ -32,6 +32,8 @@ jobs:
           python tools/package/manager.py info catalog/packages/hello-atdev.json
       - name: Check generated PS3 game catalog header
         run: python tools/games/generate_header.py --check
+      - name: Check generated native Store and Sources catalog
+        run: python tools/store/generate_native_catalog.py --check
       - name: Compile and test portable C11 core
         run: |
           cc -std=c11 -Wall -Wextra -Werror -Icore/include core/src/core.c tests/core_state_test.c -o /tmp/pselephant-core-test
