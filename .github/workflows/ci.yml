@@ -24,10 +24,15 @@ jobs:
         run: python tools/manifest/validate.py catalog/packages/hello-atdev.json
       - name: Validate complete package catalog
         run: python tools/catalog/validate.py
+      - name: Validate store source registry
+        run: python tools/sources/validate.py
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
-      - name: Validate catalog JSON syntax
-        run: python -m json.tool catalog/index.json > /dev/null
+      - name: Validate registry and schema JSON syntax
+        run: |
+          python -m json.tool catalog/index.json > /dev/null
+          python -m json.tool sources/index.json > /dev/null
+          python -m json.tool schemas/store-sources.schema.json > /dev/null
 
   ps3-build:
     name: Build PSL1GHT homebrew
