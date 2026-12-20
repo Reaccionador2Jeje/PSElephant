@@ -51,7 +51,7 @@ See [the compatibility matrix](docs/COMPATIBILITY.md), [store compatibility](doc
 | `tools/manifest` | Package metadata validator |
 | `tools/catalog` | Catalog validator |
 | `tools/package` | Artifact verifier and package inspection CLI |
-| `tools/apps` | Application inventory/backend contract |
+| `tools/apps` | Persistent application metadata inventory |
 | `schemas` | Catalog, manifest and source schemas |
 | `catalog` | First-party package and PS3 game catalog data |
 | `sources` | Registered store sources and integration status |
@@ -73,9 +73,14 @@ Requires Python 3.10+; no third-party packages are needed.
 python3 tools/package/manager.py list
 python3 tools/package/manager.py info catalog/packages/hello-atdev.json
 python3 tools/package/manager.py verify PACKAGE.json PACKAGE.pkg
+
+# Record an application that has already been installed
+python3 tools/apps/inventory.py register PACKAGE.json --install-path apps/org.example.package
+python3 tools/apps/inventory.py list
+python3 tools/apps/inventory.py remove org.example.package
 ```
 
-These are host-side inspection and verification tools. They do not install a package on the host or on a PS3. Native console installation and installed-app management are still under development.
+These are host-side inspection and verification tools. The persistent metadata inventory is managed separately; it records applications installed by another process but does not install, launch, or delete their files. The PSL1GHT application does not yet connect to this host-side database. See [application inventory](docs/APP_INVENTORY.md).
 
 ## Build Enable PSElephant
 
