@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atdev.example/schemas/pselephant-games.schema.json",
+  "title": "PSElephant PS3 game information catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "catalog_version", "games"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "catalog_version": {"type": "integer", "minimum": 1},
+    "games": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id","title","publisher","developer","year","genres","regions","region_status","description","availability"],
+      "properties": {
+        "id": {"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "title": {"type":"string","minLength":1,"maxLength":120},
+        "publisher": {"type":"string","minLength":1,"maxLength":100},
+        "developer": {"type":"string","minLength":1,"maxLength":100},
+        "year": {"type":"integer","minimum":1994,"maximum":2100},
+        "genres": {"type":"array","minItems":1,"items":{"type":"string"}},
+        "regions": {"type":"array","items":{"type":"string","pattern":"^[A-Z]{4}[0-9]{5}$"}},
+        "region_status": {"enum":["verified","not_verified"]},
+        "description": {"type":"string","minLength":1,"maxLength":400},
+        "availability": {"const":"information_only"}
+      }
+    }}
+  }
+}
