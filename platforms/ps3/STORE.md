@@ -1,6 +1,6 @@
 # PS3 native Store and Sources
 
-The XMB Store and Sources sections consume generated_store.h. It is generated
+The XMB Store and Sources sections consume generated_store.h. The generator is run automatically by the PS3 Makefile before compilation. It is generated
 from catalog/index.json, each referenced package manifest, and sources/index.json.
 
 The native UI is a read-only catalog browser. It displays package metadata and
