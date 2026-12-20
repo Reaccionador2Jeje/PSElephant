@@ -6,6 +6,7 @@
 #include <tiny3d.h>
 #include "pselephant/core.h"
 #include "generated_games.h"
+#include "generated_store.h"
 
 #define SCREEN_W 848.0f
 #define SCREEN_H 512.0f
@@ -18,7 +19,7 @@ static PSE_State app_state;
 #define selected_item app_state.item
 #define detail_view app_state.detail_open
 #define help_visible app_state.help_open
-static const uint8_t menu_item_counts[CATEGORY_COUNT] = { 6, 6, PS3_GAME_COUNT, 6, 6, 6, 6 };
+static const uint8_t menu_item_counts[CATEGORY_COUNT] = { 6, PSE_STORE_COUNT, PS3_GAME_COUNT, 6, PSE_SOURCE_COUNT, 6, 6 };
 
 static const char *categories[CATEGORY_COUNT] = {
     "HOME", "STORE", "PS3 GAMES", "APPS", "SOURCES", "SYSTEM", "SETTINGS"
@@ -92,6 +93,20 @@ static const char *descriptions[CATEGORY_COUNT][PSE_MAX_ITEMS] = {
         "PSElephant XMB milestone 0.2."
     }
 };
+
+static const char *current_item_name(void)
+{
+    if (selected_category == 1) return pse_store_names[selected_item];
+    if (selected_category == 4) return pse_source_names[selected_item];
+    return items[selected_category][selected_item];
+}
+
+static const char *current_item_description(void)
+{
+    if (selected_category == 1) return pse_store_descriptions[selected_item];
+    if (selected_category == 4) return pse_source_descriptions[selected_item];
+    return descriptions[selected_category][selected_item];
+}
 
 /* Compact 5x7 bitmap alphabet: A-Z, 0-9, space, period, colon, dash, slash,
    question mark and exclamation mark. Each row uses the low five bits. */
@@ -226,7 +241,7 @@ static void draw_menu(void)
             draw_rect(25, y - 7, 255, 34, 0x17466aff);
             draw_rect(25, y - 7, 4, 34, 0x31c4ffff);
         }
-        draw_text(43, y + 3, items[selected_category][i], 1.12f,
+        draw_text(43, y + 3,\n                  selected_category == 1 ? pse_store_names[i] :\n                  selected_category == 4 ? pse_source_names[i] : items[selected_category][i], 1.12f,
                   i == selected_item ? 0xffffffff : 0xa9bfd4ff);
     }
 }
@@ -235,14 +250,14 @@ static void draw_content(void)
 {
     draw_rect(306, 139, 510, 294, 0x0c1a2bff);
     draw_rect(306, 139, 510, 3, 0x1c8fc8ff);
-    draw_text(334, 164, items[selected_category][selected_item], 2.0f,
+    draw_text(334, 164, current_item_name(), 2.0f,
               0xffffffff);
-    draw_text(334, 202, selected_category == 2 ? "PS3 GAME INFORMATION" : "PSELEPHANT XMB INTERFACE", 1.0f, 0x56c4f4ff);
+    draw_text(334, 202, selected_category == 2 ? "PS3 GAME INFORMATION" :\n              selected_category == 1 ? "OFFICIAL HOME BREW CATALOG" :\n              selected_category == 4 ? "REGISTERED STORE SOURCES" :\n              "PSELEPHANT XMB INTERFACE", 1.0f, 0x56c4f4ff);
     draw_rect(334, 225, 440, 1, 0x24425fff);
 
     if (detail_view) {
         draw_text(334, 250, "SECTION OPEN", 1.35f, 0x8ee0ffff);
-        draw_text(334, 282, descriptions[selected_category][selected_item],
+        draw_text(334, 282, current_item_description(),
                   1.0f, 0xd3e1eeff);
         if (selected_category == 2) {
             draw_text(334, 330, "COMMERCIAL GAME - NO FILE INCLUDED", 0.9f, 0xf0c878ff);
@@ -250,7 +265,7 @@ static void draw_content(void)
         }
         draw_text(334, 365, "PRESS CIRCLE TO RETURN", 1.0f, 0x9db9d3ff);
     } else {
-        draw_text(334, 255, descriptions[selected_category][selected_item],
+        draw_text(334, 255, current_item_description(),
                   1.0f, 0xd3e1eeff);
         draw_text(334, 320, "X  OPEN SECTION", 1.0f, 0x8ee0ffff);
         draw_text(334, 345, "TRIANGLE  HELP", 1.0f, 0x8ee0ffff);
