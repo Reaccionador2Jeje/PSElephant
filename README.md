@@ -7,7 +7,8 @@ PSElephant's long-term goal is to provide its own documented, verifiable path fo
 ## Current development status
 
 - [x] Repository layout and architecture
-- [x] PSL1GHT sample application source
+- [x] PSL1GHT XMB-style Enable PSElephant application source
+- [x] Controller navigation and local section screens
 - [x] Package manifest format and host-side validator
 - [x] Manifest and catalog validators
 - [x] Manifest and catalog unit tests
@@ -15,7 +16,7 @@ PSElephant's long-term goal is to provide its own documented, verifiable path fo
 - [x] Initial hardware/firmware compatibility policy
 - [ ] Verified independent installation method
 - [ ] Hardware-specific compatibility testing
-- [ ] Launcher, package manager and updater
+- [ ] Store networking, package manager and updater
 - [ ] Signed catalog and publisher tooling
 
 ## First hardware test profile
@@ -34,7 +35,8 @@ See [the compatibility matrix](docs/COMPATIBILITY.md) for scope and evidence req
 
 | Path | Purpose |
 |---|---|
-| `homebrew/hello-world` | Minimal PSL1GHT PPU sample |
+| `homebrew/enable-pselephant` | Native Tiny3D XMB-style PS3 application |
+| `homebrew/hello-world` | Minimal PSL1GHT diagnostic sample |
 | `tools/manifest` | Package metadata validator |
 | `schemas` | Package manifest schema |
 | `catalog` | First-party package catalog data |
@@ -44,20 +46,36 @@ See [the compatibility matrix](docs/COMPATIBILITY.md) for scope and evidence req
 | `site` | Project status and installation information |
 | `.github/workflows` | Automated validation and build workflows |
 
-## Build the sample application
+## Build Enable PSElephant
 
-This builds a conventional PSL1GHT application for a development environment that already supports running homebrew. It does **not** create an independent installation method for stock firmware.
+Enable PSElephant is a native PSL1GHT application with a Tiny3D-rendered XMB-inspired interface. Build it in an environment that already has the PS3DEV/PSL1GHT toolchain and Tiny3D installed.
 
 ```sh
 export PS3DEV=/usr/local/ps3dev
 export PSL1GHT="$PS3DEV"
 export PATH="$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin"
 
-cd homebrew/hello-world
+# Build and install Tiny3D into PORTLIBS
+git clone https://github.com/wargio/Tiny3D.git
+make -C Tiny3D/lib install
+
+cd homebrew/enable-pselephant
+make clean
 make
 ```
 
-To request a PKG from the configured PSL1GHT toolchain, use `make pkg`. A generated PKG is an application package, not an exploit or firmware enabler.
+To create a package in a supported development environment, run `make pkg`. This is an ordinary homebrew application package; it does not enable homebrew on stock retail firmware.
+
+### Controller
+
+- D-pad left/right: switch XMB categories.
+- D-pad up/down: move through sections.
+- Cross: open a section.
+- Circle: go back.
+- Triangle: toggle controller help.
+- PS button: open the system menu; choose Quit Game to exit.
+
+The 0.1.0 application currently provides local navigation and status screens. Store browsing, network access, package installation, and console model/firmware identification are not implemented yet. Hardware compatibility remains unverified.
 
 ## Validate package metadata
 
