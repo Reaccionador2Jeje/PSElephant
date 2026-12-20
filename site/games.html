@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Catálogo informativo de videojuegos de PlayStation 3 para PSElephant.">
+<title>PSElephant - PS3 Games</title>
+<style>
+body{margin:0;background:#101820;color:#eee;font:16px Arial,sans-serif;line-height:1.5}
+main{max-width:1100px;width:94%;margin:20px auto}
+header,.panel,.game{background:#192632;border:1px solid #405366;padding:15px;margin:12px 0}
+h1,h2,h3{color:#b5e878}a{color:#a8d9ff}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+input,select,button{font:inherit;padding:9px;background:#263b4c;color:#fff;border:1px solid #58718a;max-width:100%}
+button{cursor:pointer}.game{display:inline-block;vertical-align:top;width:calc(50% - 42px);min-width:245px}
+.muted{color:#b9c5cf;font-size:13px}.notice{padding:10px;background:#30291d;border:1px solid #9a7b3d}
+#details{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.game{display:block;width:auto}}
+</style>
+</head>
+<body><main>
+<header><p>ATDEV / PLAYSTATION 3</p><h1>PS3 GAMES</h1><p>Catálogo informativo de videojuegos comerciales de PlayStation 3.</p><p><a href="./index.html">Inicio</a> · <a href="./store.html">Homebrew Store</a> · <a href="https://github.com/Reaccionador2Jeje/PSElephant">Repositorio</a></p></header>
+<section class="panel"><h2>Explorar juegos</h2><div class="toolbar"><input id="search" type="search" placeholder="Buscar título, estudio o publisher"><select id="genre"><option value="">Todos los géneros</option></select><button id="reload" type="button">Actualizar</button></div><p id="status" class="notice">Cargando catálogo…</p><div id="games"></div></section>
+<section class="panel"><h2>Ficha del juego</h2><div id="details">Selecciona un juego para ver sus datos.</div></section>
+<section class="panel"><h2>Mi biblioteca (este navegador)</h2><p class="muted">Lista personal de títulos que ya tienes. No detecta instalaciones reales en la consola ni modifica archivos.</p><div class="toolbar"><input id="ownedTitle" type="text" placeholder="Nombre del juego que tienes"><button id="addOwned" type="button">Añadir a mi lista</button></div><ul id="owned"></ul><button id="clearOwned" type="button">Vaciar lista</button><p id="storageStatus" class="muted"></p></section>
+<p class="muted">Este catálogo no distribuye juegos, PKG, ISO, licencias, actualizaciones ni DLC comerciales. Las regiones solo se mostrarán como verificadas cuando exista una fuente fiable para el identificador exacto de la edición. Los títulos listados son fichas informativas; no implican compatibilidad comprobada con PSElephant.</p>
+</main>
+<script>
+(function(){
+var catalogUrl="../catalog/games.json",games=[];
+function el(id){return document.getElementById(id);}
+function request(url,done){var x=new XMLHttpRequest();x.open("GET",url,true);x.onreadystatechange=function(){if(x.readyState===4){if(x.status>=200&&x.status<300){try{done(null,JSON.parse(x.responseText));}catch(e){done(e);}}else{done(new Error("HTTP "+x.status));}}};x.onerror=function(){done(new Error("Error de red"));};x.send(null);}
+function addText(parent,tag,value){var n=document.createElement(tag);n.appendChild(document.createTextNode(value));parent.appendChild(n);return n;}
+function load(){el("status").innerHTML="Consultando catálogo…";request(catalogUrl,function(err,data){if(err){el("status").innerHTML="No se pudo cargar el catálogo: "+err.message;return;}if(!data||data.schema_version!==1||!data.games){el("status").innerHTML="Formato de catálogo no válido.";return;}games=data.games;el("status").innerHTML="Catálogo cargado: "+games.length+" fichas informativas. No son descargas.";render();});}
+function render(){var root=el("games"),q=el("search").value.toLowerCase(),genre=el("genre").value,categories={};root.innerHTML="";for(var i=0;i<games.length;i++){var g=games[i];for(var j=0;j<g.genres.length;j++){categories[g.genres[j]]=true;}if((q&&(g.title+" "+g.publisher+" "+g.developer+" "+g.description).toLowerCase().indexOf(q)<0)||(genre&&g.genres.indexOf(genre)<0))continue;(function(game){var card=document.createElement("article");card.className="game";addText(card,"h3",game.title);addText(card,"p",game.year+" · "+game.publisher);addText(card,"p",game.genres.join(" / "));var b=document.createElement("button");b.type="button";b.appendChild(document.createTextNode("Ver ficha"));b.onclick=function(){details(game);};card.appendChild(b);root.appendChild(card);}(g));}
+var s=el("genre"),old=s.value;s.innerHTML='<option value="">Todos los géneros</option>';for(var name in categories){if(categories.hasOwnProperty(name)){var o=document.createElement("option");o.value=name;o.appendChild(document.createTextNode(name));s.appendChild(o);}}s.value=old;if(!root.firstChild)addText(root,"p","No hay resultados para esta búsqueda.");}
+function details(g){var d=el("details");d.innerHTML="";addText(d,"h3",g.title);addText(d,"p",g.description);addText(d,"p","Desarrollador: "+g.developer+"\nPublisher: "+g.publisher+"\nAño: "+g.year+"\nGéneros: "+g.genres.join(", "));addText(d,"p",g.region_status==="verified"?"Regiones verificadas: "+g.regions.join(", "):"Región/ID de edición: todavía no verificado.");addText(d,"p","Disponibilidad: ficha informativa. Sin descarga de contenido comercial.");}
+function readOwned(){try{var a=JSON.parse(window.localStorage.getItem("pselephant-owned-games")||"[]");return Object.prototype.toString.call(a)==="[object Array]"?a:[];}catch(e){return [];}}
+function saveOwned(a){try{window.localStorage.setItem("pselephant-owned-games",JSON.stringify(a));el("storageStatus").innerHTML="Lista guardada en este navegador.";}catch(e){el("storageStatus").innerHTML="Este navegador no permite guardar localmente; la lista solo estará disponible durante esta sesión.";}}
+var owned=readOwned();
+function renderOwned(){var u=el("owned");u.innerHTML="";for(var i=0;i<owned.length;i++){addText(u,"li",owned[i]);}saveOwned(owned);}
+el("addOwned").onclick=function(){var v=el("ownedTitle").value.replace(/^\s+|\s+$/g,"");if(!v)return;if(owned.indexOf(v)<0)owned.push(v);el("ownedTitle").value="";renderOwned();};
+el("clearOwned").onclick=function(){owned=[];renderOwned();};
+el("search").onkeyup=render;el("genre").onchange=render;el("reload").onclick=load;renderOwned();load();
+}());
+</script></body></html>
