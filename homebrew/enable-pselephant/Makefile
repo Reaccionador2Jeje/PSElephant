@@ -12,13 +12,13 @@ include $(PSL1GHT)/ppu_rules
 
 TARGET      := EnablePSElephant
 BUILD       := build
-SOURCES     := source
+SOURCES     := source ../../core/src
 DATA        := data
-INCLUDES    := include
+INCLUDES    := include ../../core/include
 PKGFILES    := release
 
 LIBS        := -ltiny3d -lrsx -lsimdmath -lgcm_sys -lio -lsysutil -lrt -llv2 -lm
-CFLAGS      = -O2 -Wall -Wextra -mcpu=cell $(MACHDEP) $(INCLUDE)
+CFLAGS      = -O2 -Wall -Wextra -std=gnu11 -mcpu=cell $(MACHDEP) $(INCLUDE)
 CXXFLAGS    = $(CFLAGS)
 LDFLAGS     = $(MACHDEP) -Wl,-Map,$(notdir $@).map
 
@@ -53,8 +53,11 @@ export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
 export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib) \
                    $(LIBPSL1GHT_LIB) -L$(PORTLIBS)/lib
 
-.PHONY: all clean pkg
-all: $(BUILD)
+.PHONY: all clean pkg generate-games
+all: generate-games $(BUILD)
+
+generate-games:
+\t@python3 $(CURDIR)/../../tools/games/generate_header.py
 
 $(BUILD):
 	@mkdir -p $@
@@ -63,7 +66,7 @@ $(BUILD):
 clean:
 	rm -rf $(BUILD) $(OUTPUT).elf $(OUTPUT).self $(OUTPUT).fake.self $(OUTPUT).pkg $(OUTPUT).gnpdrm.pkg
 
-pkg: | $(BUILD)
+pkg: generate-games | $(BUILD)
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile $(OUTPUT).pkg PKGFILES="$(abspath $(PKGFILES))"
 
 else
