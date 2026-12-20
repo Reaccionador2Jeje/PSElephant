@@ -28,7 +28,7 @@ PSElephant's long-term goal is to provide its own documented, verifiable path fo
 | Independent installation | Not implemented |
 | Verified PSElephant compatibility | Not yet tested |
 
-See [the compatibility matrix](docs/COMPATIBILITY.md) for scope and evidence requirements.
+See [the compatibility matrix](docs/COMPATIBILITY.md) for scope and evidence requirements. Package publishers can follow the [publishing guide](docs/PUBLISHING.md).
 
 ## Repository layout
 
