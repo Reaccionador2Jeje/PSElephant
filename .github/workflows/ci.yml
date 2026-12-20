@@ -35,8 +35,12 @@ jobs:
       - name: Validate registry and schema JSON syntax
         run: |
           python -m json.tool catalog/index.json > /dev/null
+          python -m json.tool catalog/games.json > /dev/null
+          python -m json.tool site/data/games.json > /dev/null
+          cmp catalog/games.json site/data/games.json
           python -m json.tool sources/index.json > /dev/null
           python -m json.tool schemas/catalog.schema.json > /dev/null
+          python -m json.tool schemas/games-catalog.schema.json > /dev/null
           python -m json.tool schemas/package-manifest.schema.json > /dev/null
           python -m json.tool schemas/store-sources.schema.json > /dev/null
 
