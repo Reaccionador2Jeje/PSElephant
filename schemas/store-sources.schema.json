@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reaccionador2jeje.github.io/PSElephant/schemas/store-sources.schema.json",
+  "title": "PSElephant store source registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "status",
+          "enabled",
+          "supports_import",
+          "homepage",
+          "requirements",
+          "import_policy"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$",
+            "maxLength": 120
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "kind": {
+            "enum": [
+              "pselephant-json",
+              "legacy-ps3-store"
+            ]
+          },
+          "status": {
+            "enum": [
+              "active",
+              "under-review",
+              "reference-only"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "supports_import": {
+            "type": "boolean"
+          },
+          "homepage": {
+            "type": "string",
+            "pattern": "^https://[^\\s]+$",
+            "maxLength": 500
+          },
+          "index_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^https://[^\\s]+$"
+          },
+          "requirements": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "none",
+                "hen",
+                "cfw"
+              ]
+            }
+          },
+          "import_policy": {
+            "const": "homebrew-and-authorized-content-only"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      }
+    }
+  }
+}
