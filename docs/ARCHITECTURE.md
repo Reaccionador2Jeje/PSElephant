@@ -31,7 +31,7 @@ Each package has a reverse-DNS `id`, semantic version, platform identifier, entr
 
 ## Planned components
 
-- **Core:** shared configuration and lifecycle.
+- **Core:** shared configuration, lifecycle, and a bounded portable application inventory (IDs, versions, safe relative paths, enabled state).
 - **Launcher:** controller-operated application browser.
 - **Store:** catalog client and publisher workflow.
 - **Package manager:** package inspection and safe install/uninstall on supported homebrew environments.
